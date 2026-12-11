@@ -114,8 +114,8 @@
            font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden;
            box-shadow: 0 -40px 80px rgba(0,0,0,.6); }
   .about-meta { display: flex; justify-content: space-between; gap: 20px; font: 11px/1.4 var(--mono);
-                letter-spacing: .08em; text-transform: uppercase; color: var(--nav-mute);
-                padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.1); }
+                letter-spacing: .08em; text-transform: uppercase; color: rgba(243,241,236,.78);
+                padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.18); }
   .about-meta b { color: var(--nav-red); font-weight: 400; }
   .about-title { margin: clamp(40px, 7vw, 96px) 0 0; font-weight: 700; letter-spacing: -.035em; line-height: .84;
                  font-size: clamp(48px, 9.6vw, 176px); text-transform: uppercase; word-spacing: .06em; }
@@ -207,6 +207,23 @@
     .marquee-track { animation: none; }
     .about-title .ln > span, [data-reveal] { transform: none; opacity: 1; transition: none; }
   }
+
+  /* ------------------------------------------------ CRT dot-matrix field behind About */
+  .about > :not(.crt) { position: relative; z-index: 1; }
+  .crt { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: clamp(560px, 100vh, 980px); overflow: hidden; pointer-events: none;
+         background: radial-gradient(120% 90% at 50% 40%, #1a0c0b 0%, #0b0b0c 70%);
+         -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
+  .crt canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .crt-scan { position: absolute; inset: 0;
+              background:
+                radial-gradient(130% 110% at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%),
+                repeating-linear-gradient(rgba(0,0,0,.38) 0 1px, transparent 1px 3px),
+                repeating-linear-gradient(90deg, rgba(255,40,40,.05) 0 1px, rgba(40,255,40,.02) 1px 2px, rgba(40,40,255,.03) 2px 3px); }
+  .crt-roll { position: absolute; left: 0; right: 0; height: 30%; top: 0;
+              background: linear-gradient(transparent, rgba(255,90,70,.05) 50%, transparent);
+              animation: crtRoll 7s linear infinite; }
+  @keyframes crtRoll { from { transform: translateY(-100%); } to { transform: translateY(440%); } }
+  @media (prefers-reduced-motion: reduce) { .crt-roll { animation: none; display: none; } }
 </style>
 </head>
 <body>
@@ -250,6 +267,7 @@
   <section class="stack-item"><video src="videos/zax/internal-concept.mp4" autoplay muted loop playsinline preload="auto"></video></section>
   <section class="stack-item"><video src="videos/zax/procedural-animation.mp4" autoplay muted loop playsinline preload="auto"></video></section>
   <section class="about" id="about">
+    <div class="crt" aria-hidden="true"><canvas></canvas><div class="crt-scan"></div><div class="crt-roll"></div></div>
     <div class="about-meta" data-reveal><span><b>(03)</b> About the Lab</span><span>Boise, Idaho — 43.6°N 116.2°W</span></div>
 
     <h2 class="about-title">
@@ -739,6 +757,63 @@ document.querySelectorAll('.hero video, .stack-item video').forEach(v => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('[data-reveal], .about-title').forEach(el => io.observe(el));
+})();
+</script>
+
+<script>
+// About: low-res dithered dot-matrix field, upscaled with crisp pixels (CRT look)
+(() => {
+  const wrap = document.querySelector('.about .crt'); if (!wrap) return;
+  const cv = wrap.querySelector('canvas'), ctx = cv.getContext('2d');
+  const CELL = 7;                                    // CSS px per dot cell
+  const BAYER = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5].map(v => (v + .5) / 16);
+  const RED = [255, 59, 47];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cols = 0, rows = 0, img = null, visible = false, last = 0, t0 = performance.now();
+
+  function size() {
+    const r = wrap.getBoundingClientRect();
+    cols = Math.ceil(r.width / CELL); rows = Math.ceil(r.height / CELL);
+    cv.width = cols * 2; cv.height = rows * 2;       // 2x2 per cell: 1 lit pixel + gap -> dot grid
+    img = ctx.createImageData(cv.width, cv.height);
+  }
+
+  function draw(now) {
+    const t = (now - t0) / 1000, d = img.data, W = cv.width;
+    d.fill(0);
+    // two slow orbiting hot spots plus interfering waves
+    const bx = cols * (.5 + .32 * Math.sin(t * .17)), by = rows * (.42 + .22 * Math.cos(t * .23));
+    const cx = cols * (.25 + .2 * Math.cos(t * .11)), cy = rows * (.6 + .18 * Math.sin(t * .19));
+    const rb = (cols * .28) ** 2, rc = (cols * .2) ** 2;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const w = .5 + .25 * Math.sin(x * .09 + t * .6) * Math.cos(y * .13 - t * .45)
+                     + .25 * Math.sin((x + y) * .045 - t * .3);
+        const b = Math.exp(-((x - bx) ** 2 + (y - by) ** 2) / rb) * .85
+                + Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / rc) * .6;
+        const v = Math.min(1, w * .55 + b * .75);
+        const on = v > BAYER[(y & 3) * 4 + (x & 3)];
+        const a = on ? 70 + 150 * v : 16;            // unlit cells stay faintly visible
+        const i = ((y * 2) * W + x * 2) * 4;
+        d[i] = RED[0]; d[i + 1] = RED[1]; d[i + 2] = RED[2]; d[i + 3] = a;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function loop(now) {
+    if (!visible) return;
+    requestAnimationFrame(loop);
+    if (now - last < 50) return;                     // ~20 fps, a little CRT-choppy on purpose
+    last = now; draw(now);
+  }
+
+  size(); draw(performance.now());
+  addEventListener('resize', () => { size(); draw(performance.now()); });
+  if (!reduce) new IntersectionObserver(([e]) => {
+    const was = visible; visible = e.isIntersecting;
+    if (visible && !was) requestAnimationFrame(loop);
+  }).observe(wrap);
 })();
 </script>
 </body>
