@@ -256,6 +256,17 @@
               animation: crtRoll 7s linear infinite; }
   @keyframes crtRoll { from { transform: translateY(-100%); } to { transform: translateY(440%); } }
   @media (prefers-reduced-motion: reduce) { .crt-roll { animation: none; display: none; } }
+
+  /* ------------------------------------------------ carousel caption (client under the playing card) */
+  .car-cap { position: absolute; left: 50%; top: 0; z-index: 2; margin: 0; transform: translate(-50%, 0);
+             display: flex; align-items: baseline; gap: 12px; white-space: nowrap; pointer-events: none;
+             font: 500 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--nav-mute);
+             transition: opacity .35s, transform .5s cubic-bezier(.7,0,.2,1); }
+  .car-cap.out { opacity: 0; transform: translate(-50%, 8px); }
+  .car-cap-n { color: var(--nav-red); }
+  .car-cap-c { font: 400 13px/1 var(--sans); letter-spacing: .02em; color: var(--nav-ink); }
+  .car-cap-p::before { content: "— "; }
+  @media (max-width: 720px) { .car-cap { gap: 8px; font-size: 9.5px; } .car-cap-p { display: none; } }
 </style>
 </head>
 <body>
@@ -292,7 +303,9 @@
   </div>
 </header>
 <div class="stack">
-  <section class="stack-item carousel" id="work"><canvas id="gl"></canvas></section>
+  <section class="stack-item carousel" id="work"><canvas id="gl"></canvas>
+    <p class="car-cap" aria-live="polite"><span class="car-cap-n"></span><span class="car-cap-k"></span><b class="car-cap-c"></b><span class="car-cap-p"></span></p>
+  </section>
   <section class="stack-item" id="lab"><video src="videos/zax/kinetic-typography.mp4" autoplay muted loop playsinline preload="auto"></video></section>
   <section class="stack-item"><video src="videos/zax/internal-concept.mp4" autoplay muted loop playsinline preload="auto"></video></section>
   <section class="stack-item"><video src="videos/zax/procedural-animation.mp4" autoplay muted loop playsinline preload="auto"></video></section>
@@ -369,12 +382,12 @@
 (() => {
 // ---------------------------------------------------------------- config
 const VIDEOS = [
-  { src: 'videos/zax/npdu.mp4',            name: 'NPDU Launch — PerceptView' },
-  { src: 'videos/zax/quantix.mp4',         name: 'Quantix Microsystems' },
-  { src: 'videos/zax/video-datasheet.mp4', name: 'Video Datasheet — PerceptView' },
-  { src: 'videos/zax/tater-squares.mp4',   name: 'Tater Squares — Simplot' },
-  { src: 'videos/zax/expedition-100.mp4',  name: 'Expedition 100: Mission to Mars' },
-  { src: 'videos/zax/everlearn.mp4',       name: 'Everlearn.IO' },
+  { src: 'videos/zax/npdu.mp4',            type: 'Client',  client: 'PerceptView',          project: 'NPDU Launch' },
+  { src: 'videos/zax/quantix.mp4',         type: 'Concept', client: 'Quantix Microsystems', project: 'Brand film' },
+  { src: 'videos/zax/video-datasheet.mp4', type: 'Client',  client: 'PerceptView',          project: 'Video Datasheet' },
+  { src: 'videos/zax/tater-squares.mp4',   type: 'Client',  client: 'Simplot',              project: 'Tater Squares' },
+  { src: 'videos/zax/expedition-100.mp4',  type: 'Concept', client: 'NASA TV',              project: 'Expedition 100: Mission to Mars' },
+  { src: 'videos/zax/everlearn.mp4',       type: 'Concept', client: 'Everlearn.IO',         project: 'Launch film' },
 ];
 const MIN_SLOTS = 8;                  // repeat the set so the arc stays full
 const CARD_W = 1.9, CARD_H = 1.0;     // card size in world units (~1.9:1, suits the wide project banners)
@@ -561,6 +574,19 @@ const items = SLOTS.map((v, i) => {
 });
 const N = items.length;
 
+// caption under the playing card
+const cap = document.querySelector('.car-cap');
+const capEls = ['n', 'k', 'c', 'p'].map(k => cap.querySelector('.car-cap-' + k));
+function setCaption() {
+  const it = items[current], pad = n => String(n).padStart(2, '0');
+  capEls[0].textContent = `${pad(it.vi + 1)}/${pad(VIDEOS.length)}`;
+  capEls[1].textContent = it.type;
+  capEls[2].textContent = it.client;
+  capEls[3].textContent = it.project;
+  cap.classList.remove('out');
+}
+let capY = -1;
+
 function upload(it) {
   if (it.el.readyState < 2) return;
   gl.bindTexture(gl.TEXTURE_2D, it.tex);
@@ -573,6 +599,7 @@ function upload(it) {
 let current = 0;          // index of the video in the center
 let pos = 0;              // continuous carousel position (animates)
 let anim = null;          // { from, to, t0 }
+setCaption();
 
 function playCurrent() {
   if (!glVisible) return;
@@ -581,6 +608,7 @@ function playCurrent() {
   const p = it.el.play(); if (p) p.catch(() => {});
 }
 function goTo(next) {
+  cap.classList.add('out');
   const prev = items[current];
   prev.el.pause();
   const d = ((next - current) % N + N) % N;     // always rotate forward the short way
@@ -627,7 +655,7 @@ function frame(now) {
   if (anim) {
     const t = Math.min(1, (now - anim.t0) / ROTATE_MS);
     pos = anim.from + (anim.to - anim.from) * ease(t);
-    if (t >= 1) { pos = anim.to; anim = null; playCurrent(); }
+    if (t >= 1) { pos = anim.to; anim = null; playCurrent(); setCaption(); }
   }
 
   // textures: active video streams every frame, others only when a new still is ready
@@ -648,6 +676,10 @@ function frame(now) {
   cardFrac = cw / (dist * visH * aspect);           // card width as a share of the screen
   const proj = perspective(fov, aspect, 0.1, 50);
   const view = translate(0, 0.02, -dist);
+  // pin the caption just under the centre card (card bottom at y = -CARD_H*1.1/2, projected to CSS px)
+  const ndcY = (-ch / 2 + 0.02) / (dist * Math.tan(fov / 2));
+  const y = Math.round((1 - ndcY) / 2 * canvas.clientHeight + 18);
+  if (y !== capY) { capY = y; cap.style.top = y + 'px'; }
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   gl.viewport(0, 0, W, H);
