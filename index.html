@@ -65,12 +65,9 @@
   .nav-glide { position: absolute; z-index: 0; top: 0; left: 0; height: 100%; width: 0; border-radius: 999px;
                background: rgba(255,255,255,.08); opacity: 0; pointer-events: none;
                transition: transform .5s cubic-bezier(.7,0,.2,1), width .5s cubic-bezier(.7,0,.2,1), opacity .3s; }
-  .nav-meta { display: flex; align-items: center; gap: 8px; padding: 0 10px 0 6px;
-              font: 10.5px/1 var(--mono); letter-spacing: .02em; color: var(--nav-mute); white-space: nowrap; }
   .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--nav-red); box-shadow: 0 0 0 0 rgba(255,59,47,.6);
              animation: pulse 2.4s ease-out infinite; }
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,59,47,.55); } 70%,100% { box-shadow: 0 0 0 8px rgba(255,59,47,0); } }
-  .nav-clock { font-variant-numeric: tabular-nums; color: var(--nav-ink); }
   .nav-cta { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 6px 0 16px; border-radius: 999px;
              background: var(--nav-ink); color: #0d0d0e; text-decoration: none; font: 600 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
              overflow: hidden; }
@@ -80,7 +77,7 @@
   .nav-cta:hover b span { transform: translate(26px, -26px); }
   @media (max-width: 720px) {
     .nav { top: 12px; }
-    .nav-meta, .nav-sep, .nav-link i { display: none; }
+    .nav-sep, .nav-link i { display: none; }
     .nav-mark { padding: 0 6px 0 12px; }
     .nav-mark svg { height: 11px; }
     .nav-link { padding: 10px 10px; }
@@ -272,8 +269,6 @@
       <a class="nav-link" href="#lab"><i>02</i>Lab</a>
       <a class="nav-link" href="#about" data-hide-sm><i>03</i>About</a>
     </div>
-    <span class="nav-sep" aria-hidden="true"></span>
-    <span class="nav-meta"><span class="nav-dot" aria-hidden="true"></span>BOI <span class="nav-clock">--:--</span></span>
     <a class="nav-cta" href="#contact">Contact<b aria-hidden="true"><span>&#8599;</span></b></a>
   </div>
 </nav>
@@ -778,11 +773,6 @@ document.querySelectorAll('.hero video, .stack-item video').forEach(v => {
     spy();
   }, { passive: true });
 
-  // live local time
-  const clock = nav.querySelector('.nav-clock');
-  const fmt = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Boise' });
-  const tick = () => { clock.textContent = fmt.format(new Date()); };
-  tick(); setInterval(tick, 15000);
 })();
 </script>
 
