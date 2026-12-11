@@ -1,0 +1,104 @@
+/* Shared: tokens, fonts, nav, CRT field, small motion helpers.
+   PP Neue Machina (Inktrap) and SF Mono come from the fonts installed on the visitor's machine, never from
+   the server: their licenses don't cover hosting them as web fonts. Machines without them get the bundled
+   open-licensed fallbacks (Inter Tight, JetBrains Mono), loaded through next/font in app/layout.tsx. */
+@font-face { font-family: "Machina"; src: local("PPNeueMachina-InktrapLight"), local("PP Neue Machina Inktrap Light"); font-weight: 100 349; }
+@font-face { font-family: "Machina"; src: local("PPNeueMachina-InktrapRegular"), local("PP Neue Machina Inktrap Regular"); font-weight: 350 599; }
+@font-face { font-family: "Machina"; src: local("PPNeueMachina-InktrapUltrabold"), local("PP Neue Machina Inktrap Ultrabold"); font-weight: 600 900; }
+
+:root { --nav-ink: #f3f1ec; --nav-mute: rgba(243,241,236,.46); --nav-red: #ff3b2f;
+        --mono: "SF Mono", ui-monospace, var(--font-jetbrains-mono), Menlo, monospace;
+        --sans: "Machina", var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+        --pad: clamp(20px, 5vw, 72px); --line: rgba(255,255,255,.22); }
+html, body { margin: 0; background: #000; }
+body { overflow-x: hidden; }
+
+/* ------------------------------------------------ floating pill nav */
+.nav { position: fixed; top: 18px; left: 50%; z-index: 50;
+       transform: translate(-50%, 0); transition: transform .7s cubic-bezier(.7,0,.2,1), opacity .5s;
+       font-family: var(--sans); color: var(--nav-ink); -webkit-font-smoothing: antialiased; }
+.nav.is-hidden { transform: translate(-50%, -140%); opacity: 0; }
+.nav-pill { position: relative; display: flex; align-items: center; gap: 4px; padding: 5px;
+            border-radius: 999px; background: rgba(14,14,15,.52);
+            -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+            box-shadow: 0 1px 0 rgba(255,255,255,.07) inset, 0 20px 50px -20px rgba(0,0,0,.8);
+            animation: navIn 1.1s cubic-bezier(.7,0,.2,1) both .2s; }
+/* hairline gradient border */
+.nav-pill::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+            background: linear-gradient(120deg, rgba(255,255,255,.28), rgba(255,255,255,.04) 40%, rgba(255,255,255,.04) 60%, rgba(255,255,255,.2));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor; mask-composite: exclude; }
+@keyframes navIn { from { clip-path: inset(0 calc(50% - 22px) round 999px); opacity: 0; }
+                   30% { opacity: 1; }
+                   to   { clip-path: inset(0 0 round 999px); opacity: 1; } }
+.nav-pill > * { position: relative; z-index: 1; }
+.nav-mark { display: flex; align-items: center; height: 36px; padding: 0 10px 0 14px; color: var(--nav-ink); text-decoration: none; }
+.nav-mark svg { display: block; height: 13px; width: auto; overflow: visible; }
+.nav-logo-icon { transform-box: fill-box; transform-origin: center; transition: transform .7s cubic-bezier(.7,0,.2,1); }
+.nav-mark:hover .nav-logo-icon { transform: rotate(180deg); }
+.nav-sep { width: 1px; height: 16px; background: rgba(255,255,255,.12); margin: 0 6px; }
+.nav-links { display: flex; align-items: center; position: relative; }
+.nav-link { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 6px; padding: 10px 14px;
+            color: var(--nav-mute); text-decoration: none; font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+            transition: color .35s; }
+.nav-link i { font: normal 9px/1 var(--mono); letter-spacing: .04em; opacity: .7; }
+.nav-link:hover, .nav-link.is-active { color: var(--nav-ink); }
+.nav-link.is-active i { color: var(--nav-red); opacity: 1; }
+.nav-glide { position: absolute; z-index: 0; top: 0; left: 0; height: 100%; width: 0; border-radius: 999px;
+             background: rgba(255,255,255,.08); opacity: 0; pointer-events: none;
+             transition: transform .5s cubic-bezier(.7,0,.2,1), width .5s cubic-bezier(.7,0,.2,1), opacity .3s; }
+.nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--nav-red); box-shadow: 0 0 0 0 rgba(255,59,47,.6);
+           animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,59,47,.55); } 70%,100% { box-shadow: 0 0 0 8px rgba(255,59,47,0); } }
+.nav-cta { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 6px 0 16px; border-radius: 999px;
+           background: var(--nav-ink); color: #0d0d0e; text-decoration: none; font: 600 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+           overflow: hidden; }
+.nav-cta b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #0d0d0e; color: var(--nav-ink);
+             font-weight: 400; overflow: hidden; }
+.nav-cta b span { display: block; transition: transform .45s cubic-bezier(.7,0,.2,1); text-shadow: -26px 26px 0 currentColor; }
+.nav-cta:hover b span { transform: translate(26px, -26px); }
+@media (max-width: 720px) {
+  .nav { top: 12px; }
+  .nav-sep, .nav-link i { display: none; }
+  .nav-mark { padding: 0 6px 0 12px; }
+  .nav-mark svg { height: 11px; }
+  .nav-link { padding: 10px 10px; }
+  .nav-cta { padding: 0 5px 0 12px; }
+}
+@media (max-width: 420px) { .nav-link[data-hide-sm] { display: none; } }
+@media (prefers-reduced-motion: reduce) { .nav, .nav-pill, .nav-glide, .nav-dot { animation: none; transition: none; } }
+.nav-cta.is-current { background: var(--nav-red); color: #fff; }
+.nav-cta.is-current b { background: #fff; color: var(--nav-red); }
+
+/* ------------------------------------------------ helpers shared by both pages */
+.blink { animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+/* glyph decode titles */
+.decode .ch { display: inline-block; text-align: center; }
+.decode .ch.wait { opacity: 0; }
+.decode .ch.scr { color: var(--nav-red); }
+@media (prefers-reduced-motion: reduce) { .decode .ch.wait { opacity: 1; } }
+/* split-flap letters: a red copy sits under each glyph and rolls up on hover */
+.fl { display: inline-block; overflow: hidden; height: 1em; line-height: 1; vertical-align: bottom; }
+.fl i { display: block; font-style: normal; }
+.fl i::after { content: attr(data-c); display: block; color: var(--nav-red); }
+
+/* ------------------------------------------------ CRT dot-matrix field */
+.about > :not(.crt) { position: relative; z-index: 1; }
+.crt { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: clamp(560px, 100vh, 980px); overflow: hidden; pointer-events: none;
+       background: radial-gradient(120% 90% at 50% 40%, #1a0c0b 0%, #0b0b0c 70%);
+       -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
+.crt--foot { top: auto; bottom: 0; height: clamp(440px, 70vh, 760px);
+             background: radial-gradient(120% 90% at 50% 70%, #1a0c0b 0%, #0b0b0c 70%);
+             -webkit-mask: linear-gradient(transparent, #000 40%); mask: linear-gradient(transparent, #000 40%); }
+.crt canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.crt-scan { position: absolute; inset: 0;
+            background:
+              radial-gradient(130% 110% at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%),
+              repeating-linear-gradient(rgba(0,0,0,.38) 0 1px, transparent 1px 3px),
+              repeating-linear-gradient(90deg, rgba(255,40,40,.05) 0 1px, rgba(40,255,40,.02) 1px 2px, rgba(40,40,255,.03) 2px 3px); }
+.crt-roll { position: absolute; left: 0; right: 0; height: 30%; top: 0;
+            background: linear-gradient(transparent, rgba(255,90,70,.05) 50%, transparent);
+            animation: crtRoll 7s linear infinite; }
+@keyframes crtRoll { from { transform: translateY(-100%); } to { transform: translateY(440%); } }
+@media (prefers-reduced-motion: reduce) { .crt-roll { animation: none; display: none; } }
