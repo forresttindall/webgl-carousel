@@ -101,6 +101,20 @@
                 font: 400 clamp(64px, 14.2vw, 280px)/.8 var(--sans); letter-spacing: -.04em; text-transform: uppercase; word-spacing: .1em; }
   .hero-title .ln { display: block; padding: .04em 0 .02em; margin-left: -.04em; }
   .hero-title .ln.r { text-align: right; }
+  /* letters fall from above, squash on impact and bounce into place */
+  .hero-title .hb { display: inline-block; transform-origin: 50% 100%; opacity: 0; }
+  .hero-title.drop .hb { animation: heroDrop 1.15s both; animation-delay: calc(var(--i) * 55ms + var(--j) * 1ms); }
+  @keyframes heroDrop {
+    0%   { opacity: 0; transform: translateY(calc(var(--h) * -1)); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+    8%   { opacity: 1; }
+    42%  { transform: translateY(0) scale(1.08, .86); animation-timing-function: cubic-bezier(0,.55,.45,1); }
+    60%  { opacity: 1; transform: translateY(-.16em) scale(.97, 1.04); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+    74%  { transform: translateY(0) scale(1.03, .95); animation-timing-function: cubic-bezier(0,.55,.45,1); }
+    85%  { transform: translateY(-.04em) scale(1); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+    94%  { transform: translateY(0) scale(1.01, .99); }
+    100% { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hero-title .hb { opacity: 1; animation: none !important; } }
   .blink { animation: blink 1s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   @media (max-width: 720px) {
@@ -128,8 +142,6 @@
   .decode .ch { display: inline-block; text-align: center; }
   .decode .ch.wait { opacity: 0; }
   .decode .ch.scr { color: var(--nav-red); }
-  /* hero sits in a difference-blend layer: scramble in dim white rather than red */
-  .hero-title .ch.scr { color: #fff; opacity: .5; }
   .about-title em, .big-link em { background: linear-gradient(var(--nav-ink), var(--nav-ink)) no-repeat 0 0 / 0% 100%; color: var(--nav-ink);
           transition: background-size .9s cubic-bezier(.7,0,.2,1), color .3s; }
   .about-title em.lit, .about-cta.in .big-link em { background-size: 100% 100%; color: #0b0b0c; }
@@ -288,7 +300,7 @@
     <source src="videos/zax/hero-desktop.mp4" type="video/mp4">
   </video>
   <div class="hero-ui">
-    <h1 class="hero-title decode">
+    <h1 class="hero-title">
       <span class="ln"><span>Ideas,</span></span>
       <span class="ln r"><span>in motion</span></span>
     </h1>
@@ -858,11 +870,18 @@ function decodeTitle(h) {
   };
 }
 
-// hero H1 decodes on load
+// hero H1: letters fall in one after another and bounce into place
 (() => {
   const h = document.querySelector('.hero-title'); if (!h) return;
-  const start = decodeTitle(h);
-  document.fonts.ready.then(() => setTimeout(start, 250));
+  h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
+  splitChars(h, (c, i) => {
+    const s = document.createElement('span'); s.className = 'hb'; s.textContent = c; s.setAttribute('aria-hidden', 'true');
+    s.style.setProperty('--i', i);
+    s.style.setProperty('--j', Math.round(Math.random() * 40));              // a little timing jitter
+    s.style.setProperty('--h', (1.6 + Math.random() * 1.2).toFixed(2) + 'em'); // varied drop heights
+    return s;
+  });
+  document.fonts.ready.then(() => setTimeout(() => h.classList.add('drop'), 200));
 })();
 
 // About title decodes when it scrolls in (the reveal observer adds .in)
