@@ -128,12 +128,17 @@
   .about-meta b { color: var(--nav-red); font-weight: 400; }
   .about-title { margin: clamp(40px, 7vw, 96px) 0 0; font-weight: 400; letter-spacing: -.035em; line-height: .84;
                  font-size: clamp(48px, 9.6vw, 176px); text-transform: uppercase; word-spacing: .06em; }
-  .about-title em, .big-link em { font-style: normal; background: var(--nav-ink); color: #0b0b0c; padding: 0 .06em; margin: 0 -.02em; }
+  .about-title em, .big-link em { font-style: normal; padding: 0 .06em; margin: 0 -.02em; }
   .about-title .ln { display: block; overflow: hidden; padding: .05em 0 .02em; }
-  .about-title .ln > span { display: inline-block; transform: translateY(105%); transition: transform 1.2s cubic-bezier(.7,0,.2,1); }
-  .about-title.in .ln > span { transform: none; }
-  .about-title .ln:nth-child(2) > span { transition-delay: .08s; }
-  .about-title .ln:nth-child(3) > span { transition-delay: .16s; }
+  /* About title: each glyph decodes through random characters; the highlight blocks wipe in afterwards */
+  .about-title .ch { display: inline-block; text-align: center; }
+  .about-title .ch.wait { opacity: 0; }
+  .about-title .ch.scr { color: var(--nav-red); }
+  .about-title em .ch.scr { color: var(--nav-red); }
+  .about-title em, .big-link em { background: linear-gradient(var(--nav-ink), var(--nav-ink)) no-repeat 0 0 / 0% 100%; color: var(--nav-ink);
+          transition: background-size .9s cubic-bezier(.7,0,.2,1), color .3s; }
+  .about-title em.lit, .about-cta.in .big-link em { background-size: 100% 100%; color: #0b0b0c; }
+  .about-cta.in .big-link em { transition-delay: .55s, .9s; }
   .about-title .ln.indent { padding-left: 1.6em; }
 
   .about-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 120px); margin-top: clamp(56px, 8vw, 120px); }
@@ -149,7 +154,6 @@
              border-block: 1px solid rgba(255,255,255,.1); overflow: hidden; white-space: nowrap;
              -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .marquee-track { display: inline-flex; animation: marquee 38s linear infinite; }
-  .marquee:hover .marquee-track { animation-play-state: paused; }
   .marquee span { font-size: clamp(36px, 6vw, 96px); letter-spacing: -.03em; font-weight: 400; text-transform: uppercase; padding-right: .4em; }
   .marquee span:nth-child(even) { color: transparent; -webkit-text-stroke: 1px rgba(243,241,236,.55); }
   .marquee span::after { content: "■"; -webkit-text-stroke: 0; color: var(--nav-red); font-size: .22em; vertical-align: .9em; padding-left: .9em; letter-spacing: 0; }
@@ -195,7 +199,19 @@
   .big-link .arrow { display: inline-grid; place-items: center; width: .8em; height: .8em; border-radius: 0;
                      background: var(--nav-ink); color: #0b0b0c; transition: transform .6s cubic-bezier(.7,0,.2,1), background .3s; }
   .big-link .arrow svg { width: 46%; height: 46%; }
-  .big-link:hover .arrow { transform: rotate(45deg); background: var(--nav-red); }
+  /* Start a project: letters rise in on reveal, then roll like a split-flap to red on hover */
+  .bl-txt { display: inline; }
+  .fl { display: inline-block; overflow: hidden; height: 1em; line-height: 1; vertical-align: bottom; }
+  .fl > b { display: block; font-weight: inherit; transform: translateY(105%);
+            transition: transform 1s cubic-bezier(.7,0,.2,1) calc(var(--i) * 32ms); }
+  .about-cta.in .fl > b { transform: none; }
+  .fl i { display: block; font-style: normal; transition: transform .55s cubic-bezier(.7,0,.2,1) calc(var(--i) * 22ms); }
+  .fl i::after { content: attr(data-c); display: block; color: var(--nav-red); }
+  .big-link:hover .fl i, .big-link:focus-visible .fl i { transform: translateY(-50%); }
+  .big-link .arrow { transform: scale(0); transition: transform .6s cubic-bezier(.7,0,.2,1), background .3s; }
+  .about-cta.in .big-link .arrow { transform: scale(1); transition-delay: .9s, 0s; }
+  .about-cta.in .big-link:hover .arrow { transform: rotate(45deg); transition-delay: 0s; }
+  .big-link:hover .arrow { background: var(--nav-red); }
   .about-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 72px;
                 font: 10.5px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: rgba(243,241,236,.55); }
 
@@ -220,7 +236,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .marquee-track { animation: none; }
-    .about-title .ln > span, [data-reveal] { transform: none; opacity: 1; transition: none; }
+    [data-reveal], .fl > b, .big-link .arrow { transform: none !important; opacity: 1; transition: none; }
+    .about-title em, .big-link em { background-size: 100% 100%; color: #0b0b0c; transition: none; }
   }
 
   /* ------------------------------------------------ CRT dot-matrix field behind About */
@@ -346,7 +363,7 @@
 
     <div class="about-cta" id="contact" data-reveal>
       <span class="status"><span class="nav-dot" aria-hidden="true"></span>Booking from January</span>
-      <a class="big-link" href="mailto:">Start a <em>project</em> <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+      <a class="big-link" href="mailto:" aria-label="Start a project"><span class="bl-txt" aria-hidden="true">Start a <em>project</em></span> <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
     </div>
     <div class="crt crt--foot" aria-hidden="true"><canvas></canvas><div class="crt-scan"></div><div class="crt-roll"></div></div>
     <div class="about-foot"><span>© 2026 Zax Labs LLC</span><span>Boise, Idaho · Working remotely</span></div>
@@ -770,6 +787,69 @@ document.querySelectorAll('.hero video, .stack-item video').forEach(v => {
 </script>
 
 <script>
+// split text nodes of an element into per-character spans (spaces stay as text so lines can wrap)
+function splitChars(root, make) {
+  let i = 0;
+  const walk = node => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      for (const c of n.textContent) frag.append(c === ' ' || c === '\n' ? document.createTextNode(c) : make(c, i++));
+      n.replaceWith(frag);
+    } else walk(n);
+  });
+  walk(root);
+  return i;
+}
+
+// About title: glyph decode
+(() => {
+  const h = document.querySelector('.about-title'); if (!h) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
+  const chars = [];
+  splitChars(h, c => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; s.dataset.c = c; s.setAttribute('aria-hidden', 'true'); chars.push(s); return s; });
+  if (reduce) { h.querySelectorAll('em').forEach(e => e.classList.add('lit')); return; }
+  const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*/<>[]+=';
+  // lock each glyph's width to its final character so scrambling doesn't shove the line around
+  const lock = () => chars.forEach(s => { s.style.width = ''; s.style.width = s.getBoundingClientRect().width + 'px'; });
+  document.fonts.ready.then(lock);
+  addEventListener('resize', () => { chars.forEach(s => s.style.width = ''); requestAnimationFrame(lock); });
+  chars.forEach(s => s.classList.add('wait'));
+  new MutationObserver((_, mo) => {
+    if (!h.classList.contains('in')) return;
+    mo.disconnect();
+    const t0 = performance.now(), STEP = 24, DUR = 420;
+    const tick = now => {
+      let done = true;
+      chars.forEach((s, k) => {
+        const t = now - t0 - k * STEP;
+        if (t < 0) { done = false; return; }
+        if (t < DUR) {
+          done = false;
+          s.classList.remove('wait'); s.classList.add('scr');
+          if (Math.random() < .55) s.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+        } else if (s.classList.contains('scr') || s.classList.contains('wait')) {
+          s.classList.remove('scr', 'wait'); s.textContent = s.dataset.c;
+          const em = s.closest('em'); if (em && em.lastElementChild === s) em.classList.add('lit');
+        }
+      });
+      if (!done) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }).observe(h, { attributes: true, attributeFilter: ['class'] });
+})();
+
+// Start a project: split-flap letters
+(() => {
+  const t = document.querySelector('.big-link .bl-txt'); if (!t) return;
+  splitChars(t, (c, i) => {
+    const fl = document.createElement('span'); fl.className = 'fl'; fl.style.setProperty('--i', i);
+    const b = document.createElement('b'), it = document.createElement('i');
+    it.textContent = c; it.dataset.c = c; b.append(it); fl.append(b);
+    return fl;
+  });
+})();
+
 // reveal-on-scroll for the about section
 (() => {
   const io = new IntersectionObserver(es => es.forEach(e => {
