@@ -35,8 +35,34 @@ export default function DecodeTitle({
     }
 
     let alive = true, raf = 0, timer = 0;
+    // Scramble glyphs per character: only ones that fit the slot, so wide glyphs (W, %, &)
+    // don't spill over their neighbours. Narrow slots (I, ', .) fall back to the narrowest few, squeezed to fit.
+    let slots: number[] = [];
+    let pools: { g: string; sx: number }[][] = [];
+    const measureGlyphs = () => {
+      const probe = document.createElement("span");
+      probe.className = "ch";
+      probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;width:auto";
+      h.appendChild(probe);
+      const widths = Array.from(GLYPHS).map((g) => { probe.textContent = g; return { g, w: probe.getBoundingClientRect().width }; });
+      probe.remove();
+      return widths.sort((a, b) => a.w - b.w);
+    };
+    const buildPools = () => {
+      const glyphs = measureGlyphs();
+      pools = slots.map((slot) => {
+        const fit = glyphs.filter((x) => x.w <= slot * 1.04);
+        const pick = fit.length >= 4 ? fit : glyphs.slice(0, 4);
+        return pick.map((x) => ({ g: x.g, sx: x.w > slot ? slot / x.w : 1 }));
+      });
+    };
     // lock each glyph's width to its final character so scrambling doesn't shove the line around
-    const lock = () => chars.forEach((s) => { s.style.width = ""; s.style.width = s.getBoundingClientRect().width + "px"; });
+    const lock = () => {
+      chars.forEach((s) => { s.style.width = ""; });
+      slots = chars.map((s) => s.getBoundingClientRect().width);
+      chars.forEach((s, k) => { s.style.width = slots[k] + "px"; });
+      buildPools();
+    };
     const onResize = () => { chars.forEach((s) => (s.style.width = "")); requestAnimationFrame(lock); };
     document.fonts.ready.then(() => alive && lock());
     addEventListener("resize", onResize);
@@ -45,6 +71,7 @@ export default function DecodeTitle({
     const start = () => {
       if (started || !alive) return;
       started = true;
+      if (!pools.length) lock();
       const t0 = performance.now();
       const tick = (now: number) => {
         let done = true;
@@ -54,9 +81,13 @@ export default function DecodeTitle({
           if (t < DUR) {
             done = false;
             s.classList.remove("wait"); s.classList.add("scr");
-            if (Math.random() < 0.55) s.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+            if (Math.random() < 0.55) {
+              const pool = pools[k], pick = pool[(Math.random() * pool.length) | 0];
+              s.textContent = pick.g;
+              s.style.transform = pick.sx < 1 ? `scaleX(${pick.sx})` : "";
+            }
           } else if (s.classList.contains("scr") || s.classList.contains("wait")) {
-            s.classList.remove("scr", "wait"); s.textContent = s.dataset.c!;
+            s.classList.remove("scr", "wait"); s.textContent = s.dataset.c!; s.style.transform = "";
             const em = s.closest("em"); if (em && em.lastElementChild === s) em.classList.add("lit");
           }
         });
@@ -81,7 +112,7 @@ export default function DecodeTitle({
       removeEventListener("resize", onResize);
       io?.disconnect();
       // put the title back in its waiting state so a remount can play it again
-      chars.forEach((s) => { s.textContent = s.dataset.c!; s.classList.remove("scr"); s.classList.add("wait"); });
+      chars.forEach((s) => { s.textContent = s.dataset.c!; s.style.transform = ""; s.classList.remove("scr"); s.classList.add("wait"); });
       ems.forEach((e) => e.classList.remove("lit"));
     };
   }, [trigger]);
