@@ -1,11 +1,13 @@
 /* Home page: stacked video cards, hero, carousel caption, About section */
 /* stacked full-bleed cards: each one sticks, the next scrolls over it */
-.stack-item { position: sticky; top: 0; height: 100vh; width: 100%; overflow: hidden; background: #000; }
+.stack-item { position: sticky; top: 0; height: 100vh; height: 100svh; width: 100%; overflow: hidden; background: #000; }
 .stack-item video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+/* portrait screens: show the whole (square) video instead of cropping its sides */
+@media (max-aspect-ratio: 1/1) { .stack-item video { object-fit: contain; } }
 /* the carousel scrolls away normally, followed by empty space before the cards */
 .stack-item.carousel { position: relative; height: auto; overflow: visible; padding-bottom: 60vh; }
 .stack-item:not(:first-child) { box-shadow: 0 -30px 60px rgba(0,0,0,.55); }
-.gl { display: block; width: 100vw; height: 100vh; }
+.gl { display: block; width: 100vw; height: 100vh; height: 100svh; }
 
 /* ------------------------------------------------ hero */
 .hero { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
