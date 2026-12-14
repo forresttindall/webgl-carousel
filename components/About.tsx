@@ -75,8 +75,8 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
     ...(lab ? [{ href: "#lab", label: "Experiments" }] : []),
     { href: "#about", label: "About" },
   ];
-  // business: "Why Zax Labs" and "How it works" get their own section ahead of About
-  const lead = variant === "business";
+  // home and business: "Why Zax Labs" and "How it works" get their own section ahead of About
+  const lead = variant !== "freelance";
   const why = (
       <div className="why">
         <div className="process-head" data-reveal="">
