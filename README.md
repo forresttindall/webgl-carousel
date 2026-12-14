@@ -43,3 +43,14 @@ Every section lists items newest first by `date` (`YYYY-MM-DD`). Files starting 
 field or a malformed date stops the build with a message naming the file.
 
 The demo reel (a Vimeo id, its poster, title and note) lives in `REEL` in `lib/projects.ts`.
+
+## Contact form
+
+The form on `/contact` sends through [Web3Forms](https://web3forms.com): no backend or DNS needed.
+
+1. Enter the inbox that should receive inquiries on web3forms.com; the access key arrives by email.
+2. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_WEB3FORMS_KEY`.
+3. On Vercel, add the same variable under Settings → Environment Variables, then redeploy.
+
+To send inquiries somewhere else, make a key for the new inbox and swap the variable. Without a key the
+form validates but says it isn't set up yet.

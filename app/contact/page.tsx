@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 const INFO = [
   ["Studio", "Zax Labs"],
   ["Based", "Boise, Idaho · working remotely"],
-  ["Availability", "Booking from January"],
   ["Typical scope", "Projects from around $6.5K, scoped to fit"],
 ];
 
@@ -25,7 +24,6 @@ export default function ContactPage() {
       <main className="ct">
         <div className="ct-meta" data-in="" style={{ "--d": 0 } as React.CSSProperties}>
           <span><b>(04)</b> Contact</span>
-          <span><span className="blink">■</span> Booking from January</span>
         </div>
 
         <DecodeTitle
@@ -46,7 +44,6 @@ export default function ContactPage() {
                 <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
               ))}
             </dl>
-            <p className="ct-note">Placeholder: this form isn&rsquo;t connected yet, so nothing you type here is sent anywhere.</p>
           </div>
           <ContactForm />
         </div>
