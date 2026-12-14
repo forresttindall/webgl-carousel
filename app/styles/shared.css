@@ -1,14 +1,10 @@
 /* Shared: tokens, fonts, nav, brand hex field, small motion helpers.
-   PP Neue Machina (Inktrap) and SF Mono come from the fonts installed on the visitor's machine, never from
-   the server: their licenses don't cover hosting them as web fonts. Machines without them get the bundled
-   open-licensed fallbacks (Inter Tight, JetBrains Mono), loaded through next/font in app/layout.tsx. */
-@font-face { font-family: "Machina"; src: local("PPNeueMachina-InktrapLight"), local("PP Neue Machina Inktrap Light"); font-weight: 100 349; }
-@font-face { font-family: "Machina"; src: local("PPNeueMachina-InktrapRegular"), local("PP Neue Machina Inktrap Regular"); font-weight: 350 599; }
-@font-face { font-family: "Machina"; src: local("PPNeueMachina-InktrapUltrabold"), local("PP Neue Machina Inktrap Ultrabold"); font-weight: 600 900; }
+   Type is Geist and Geist Mono, self-hosted web fonts loaded through next/font in app/layout.tsx.
+   (PP Neue Machina and SF Mono aren't licensed for web hosting.) */
 
 :root { --nav-ink: #f3f1ec; --nav-mute: rgba(243,241,236,.46); --nav-red: #ff073a;
-        --mono: "SF Mono", ui-monospace, var(--font-jetbrains-mono), Menlo, monospace;
-        --sans: "Machina", var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+        --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+        --sans: var(--font-geist-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
         --pad: clamp(20px, 5vw, 72px); --line: rgba(255,255,255,.22); }
 html, body { margin: 0; background: #000; }
 body { overflow-x: hidden; }

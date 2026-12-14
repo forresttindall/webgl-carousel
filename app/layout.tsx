@@ -1,21 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import Nav from "@/components/Nav";
 import "./styles/shared.css";
 
-// Open-licensed fallbacks (SIL OFL) for PP Neue Machina and SF Mono, which only load from the visitor's machine.
-const interTight = localFont({
-  src: "./fonts/inter-tight-var.woff2",
-  weight: "100 900",
-  variable: "--font-inter-tight",
-  display: "swap",
-});
-const jetbrainsMono = localFont({
-  src: "./fonts/jetbrains-mono-var.woff2",
-  weight: "100 800",
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
+// Geist and Geist Mono (SIL OFL) are served as web fonts, so every visitor sees the same type.
 
 export const metadata: Metadata = {
   title: { default: "Zax Labs", template: "%s — Zax Labs" },
@@ -28,7 +17,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${interTight.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         <Nav />
         {children}

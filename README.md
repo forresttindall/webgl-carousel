@@ -19,14 +19,14 @@ npm run build
 
 Needs Node 20.9 or newer.
 
-- `app/` — layout, pages, styles, bundled fallback fonts and favicons
+- `app/` — layout, pages, styles and favicons
 - `components/` — nav, hero title, WebGL carousel, brand hex field, decode titles, contact form
 - `content/` — work, experiments and case studies (see below)
 - `lib/` — content loader, shared card frame, carousel shaders, fixed copy (deliverables, reel)
 - `public/videos/` — hero, carousel and card videos
 
-PP Neue Machina and SF Mono load only from the visitor's own machine (`local()`), because their licenses
-don't allow web hosting. Everyone else gets Inter Tight and JetBrains Mono (SIL OFL).
+Type is Geist and Geist Mono (SIL OFL, from the `geist` package), self-hosted through next/font so
+every visitor sees the same fonts. PP Neue Machina and SF Mono aren't licensed for web hosting.
 
 ## Adding work, experiments and case studies
 
