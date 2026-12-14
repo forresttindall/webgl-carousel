@@ -75,8 +75,7 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
     ...(lab ? [{ href: "#lab", label: "Experiments" }] : []),
     { href: "#about", label: "About" },
   ];
-  // home and business: "Why Zax Labs" and "How it works" get their own section ahead of About
-  const lead = variant !== "freelance";
+  // the pitch comes before the bio: Why + How it works (home, business) or How I fit in + Offers (freelance)
   const why = (
       <div className="why">
         <div className="process-head" data-reveal="">
@@ -121,15 +120,32 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
       </p>
     </div>
   );
+  const offers = (
+      <div className="offers">
+        <div className="process-head" data-reveal="">
+          <h3>Offers</h3>
+          <p>Fixed scope. Fixed price.<br />No surprises.</p>
+        </div>
+        <ol className="offer-grid" data-reveal="">
+          {OFFERS.map((o, i) => (
+            <li key={o.title}>
+              <span className="why-n">{pad(i + 1)} · {o.k}</span>
+              <h4>{o.title}</h4>
+              <p>{o.body}</p>
+              <p className="offer-note">{o.note}</p>
+              <div className="offer-price"><strong>{o.price}</strong><span>{o.unit}</span></div>
+              <Link className="step-link" href="/contact">{cta}</Link>
+            </li>
+          ))}
+        </ol>
+      </div>
+  );
   return (
     <>
-      {lead && (
-        <section className="about about--lead" aria-label="Why Zax Labs and how it works">
-          <CardIn />
-          {why}
-          {process}
-        </section>
-      )}
+      <section className="about about--lead" aria-label={free ? "How I fit in and offers" : "Why Zax Labs and how it works"}>
+        <CardIn />
+        {free ? <>{process}{offers}</> : <>{why}{process}</>}
+      </section>
     <section className="about" id="about">
       <CardIn />
       <HexField />
@@ -171,28 +187,6 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
         </div>
       </div>
 
-      {!lead && process}
-
-      {free && (
-        <div className="offers">
-          <div className="process-head" data-reveal="">
-            <h3>Offers</h3>
-            <p>Fixed scope. Fixed price.<br />No surprises.</p>
-          </div>
-          <ol className="offer-grid" data-reveal="">
-            {OFFERS.map((o, i) => (
-              <li key={o.title}>
-                <span className="why-n">{pad(i + 1)} · {o.k}</span>
-                <h4>{o.title}</h4>
-                <p>{o.body}</p>
-                <p className="offer-note">{o.note}</p>
-                <div className="offer-price"><strong>{o.price}</strong><span>{o.unit}</span></div>
-                <Link className="step-link" href="/contact">{cta}</Link>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
 
       <div className="about-cta" id="contact" data-reveal="">
         <div className="cta-copy">
