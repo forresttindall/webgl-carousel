@@ -78,10 +78,7 @@ export default function Landing({ variant }: { variant: Variant }) {
     <>
       <header className={`hero hero--${variant === "freelance" ? "freelance" : "studio"}`} id="top">
         {/* Zax Labs hero reel (portrait cut on tall screens) */}
-        <AutoVideo>
-          <source media="(max-aspect-ratio: 4/5)" src="/videos/zax/hero-phone.mp4" type="video/mp4" />
-          <source src="/videos/zax/hero-desktop.mp4" type="video/mp4" />
-        </AutoVideo>
+        <AutoVideo src={[{ media: "(max-aspect-ratio: 4/5)", src: "/videos/zax/hero-phone.mp4" }, { src: "/videos/zax/hero-desktop.mp4" }]} />
         <div className="hero-shade" aria-hidden="true" />
         <div className="hero-ui">
           {variant === "freelance" ? <FreelanceHero /> : <StudioHero variant={variant} />}

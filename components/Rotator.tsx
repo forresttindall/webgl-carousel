@@ -13,7 +13,8 @@ export default function Rotator({ words, every = 1700 }: { words: string[]; ever
   }, [words.length, every]);
 
   return (
-    <span className="rot" aria-label={words.join(", ")}>
+    <span className="rot">
+      <span className="sr-only">{words.join(", ")}</span>
       <span className="rot-w" key={i} aria-hidden="true">{words[i]}</span>
     </span>
   );

@@ -67,6 +67,7 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
   const frameRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const reelSrc = `${VIMEO}/video/${reel.vimeo}?api=1&player_id=reel&muted=0&autoplay=0&loop=0&controls=0&title=0&byline=0&portrait=0&dnt=1&autopause=0&playsinline=1`;
   const soundRef = useRef<(on: boolean) => void>(() => {});
   const [cap, setCap] = useState<Caption>(() => captionFor(work, reel, -1));
   const [sound, setSound] = useState(true);
@@ -177,7 +178,7 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
         return it;
       }
       const el = document.createElement("video");
-      el.src = v.src; el.muted = true; el.playsInline = true; el.preload = "auto";
+      el.muted = true; el.playsInline = true; el.preload = "auto"; // the file itself is attached by wake(), below
       el.crossOrigin = "anonymous"; el.setAttribute("muted", ""); el.setAttribute("playsinline", "");
       // Non-active cards show a still frame: seek a little in and upload once.
       el.addEventListener("loadeddata", () => {
@@ -512,10 +513,29 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
     });
     io.observe(canvas);
 
+    // nothing heavy loads with the page: the card loops and the Vimeo player (its script, and its cookie) wait for the
+    // visitor's first scroll, tap or key, or for the index itself to come into view (a #work link). The index sits a
+    // screen below the hero, so it's ready well before anyone reaches it; until then the reel shows its poster.
+    const WAKE_ON = ["scroll", "pointerdown", "touchstart", "keydown", "wheel"] as const;
+    let woken = false;
+    const wakeUp = () => {
+      if (woken) return;
+      woken = true;
+      wake.disconnect();
+      WAKE_ON.forEach((ev) => removeEventListener(ev, wakeUp));
+      iframe.src = reelSrc;
+      for (const it of items) if (it.el && !it.el.getAttribute("src")) it.el.src = it.src;
+    };
+    const wake = new IntersectionObserver(([e]) => { if (e.isIntersecting) wakeUp(); });
+    wake.observe(pin);
+    WAKE_ON.forEach((ev) => addEventListener(ev, wakeUp, { passive: true, once: true }));
+
     return () => {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(introRaf);
       io.disconnect();
+      wake.disconnect();
+      WAKE_ON.forEach((ev) => removeEventListener(ev, wakeUp));
       timers.forEach(clearTimeout);
       clearTimeout(stillTimer);
       removeEventListener("resize", resize);
@@ -541,7 +561,6 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
   }, []);
 
   const toggleSound = () => soundRef.current(!sound);
-  const src = `${VIMEO}/video/${reel.vimeo}?api=1&player_id=reel&muted=0&autoplay=0&loop=0&controls=0&title=0&byline=0&portrait=0&dnt=1&autopause=0&playsinline=1`;
 
   return (
     <div className="work-pin" ref={pinRef}>
@@ -549,7 +568,7 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
         <canvas className="gl" ref={canvasRef} aria-label="Work index: click the stack or use the arrow keys to browse" />
         {/* the reel: full screen at first, then laid exactly over the front card */}
         <div className="reel-frame" ref={frameRef}>
-          <iframe ref={iframeRef} src={src} title={reel.title} allow="autoplay; fullscreen; picture-in-picture" tabIndex={-1} />
+          <iframe ref={iframeRef} title={reel.title} allow="autoplay; fullscreen; picture-in-picture" tabIndex={-1} />
           {/* covers Vimeo's own UI before it plays and at the end, so the reel reads as one seamless video */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="reel-poster" src={reel.poster} alt="" />
@@ -562,7 +581,7 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
         <div ref={capRef} className={`car-cap${cap.reel ? " car-cap--reel" : ""}${cap.out ? " out" : ""}`} aria-live="polite" hidden={noGL}>
           <span className="car-cap-meta">
             <span className="car-cap-n">{cap.n}</span><span className="car-cap-k">{cap.k}</span>{cap.r && <span className="car-cap-r">{cap.r}</span>}
-            {cap.href && <Link className="car-cap-link" href={cap.href} tabIndex={cap.out ? -1 : 0}>{cap.reel ? "About the reel" : "View project"} <span aria-hidden="true">→</span></Link>}
+            {cap.href && <Link className="car-cap-link" href={cap.href} tabIndex={cap.out ? -1 : 0} aria-label={cap.reel ? `About the reel: ${cap.k}` : `View project: ${cap.c}, ${cap.p}`}>{cap.reel ? "About the reel" : "View project"} <span aria-hidden="true">→</span></Link>}
           </span>
           <span className="car-cap-name">
             <b className="car-cap-c">{cap.c}</b>

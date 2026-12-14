@@ -209,6 +209,7 @@
 .foot-nav { display: grid; grid-template-columns: 1fr .5fr .5fr .5fr .5fr; gap: clamp(24px, 3vw, 60px); margin-top: 72px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.18); }
 .foot-col ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
 .foot-k { font: 11px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--nav-mute); }
+.foot-col a { display: inline-block; padding: 4px 0; }
 .foot-col a, .foot-top { color: var(--nav-ink); text-decoration: none; font-size: clamp(18px, 1.6vw, 24px); letter-spacing: -.03em; text-transform: uppercase; line-height: 1.1; }
 .foot-col a:hover, .foot-top:hover { color: var(--nav-red); }
 .foot-col--end { justify-self: end; }
@@ -258,7 +259,7 @@
 .car-cap-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px 12px; max-width: 46ch;
                 font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--nav-mute); white-space: nowrap; }
 .car-cap-n { color: var(--nav-red); }
-.car-cap-r { flex-basis: 100%; text-align: right; color: rgba(243,241,236,.34); letter-spacing: .06em; }
+.car-cap-r { flex-basis: 100%; text-align: right; color: var(--nav-mute); letter-spacing: .06em; }
 /* the way into the project page: the one live part of the caption */
 .car-cap-link { flex-basis: 100%; text-align: right; color: var(--nav-red); text-decoration: none; pointer-events: auto; }
 .car-cap-link:hover, .car-cap-link:focus-visible { color: var(--nav-ink); }

@@ -70,8 +70,8 @@ export default function CaseStudyPage() {
     <main className="cs">
       <JsonLd data={ARTICLE_LD} />
       <header className="cs-hero" id="top">
-        <div className="cs-hero-v cs-hero-v--d"><AutoVideo src={`${M}/hero-desktop.mp4`} /></div>
-        <div className="cs-hero-v cs-hero-v--m"><AutoVideo src={`${M}/hero-mobile.mp4`} /></div>
+        {/* tall screens get the portrait cut; only the one that fits is downloaded */}
+        <div className="cs-hero-v"><AutoVideo src={[{ media: "(max-aspect-ratio: 1/1)", src: `${M}/hero-mobile.mp4` }, { src: `${M}/hero-desktop.mp4` }]} /></div>
         <div className="cs-hero-in">
           <p className="cs-k">Case study · PerceptView · Counter-drone</p>
           <DecodeTitle as="h1" className="cs-title" trigger="load" lines={[{ segs: ["Eyes on"] }, { segs: ["the ", { em: "skies" }, "."] }]} />

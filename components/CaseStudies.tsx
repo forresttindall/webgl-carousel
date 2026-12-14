@@ -9,6 +9,7 @@ export default function CaseStudies({ n, items }: { n: number; items: CaseStudy[
   if (!items.length) return null;
   return (
     <section className="case" id="case-study" aria-label="Case studies">
+      <h2 className="sr-only">Case study: proof of results</h2>
       <div className="about-meta">
         <span><b>({String(n).padStart(2, "0")})</b> Case study</span>
         <span>Proof of results</span>
