@@ -8,7 +8,7 @@ const WORD = "Experiments";
  * The experiments' title: a band on black above the first loop. No static heading: the letters rise in as it
  * scrolls into view and lift away as it scrolls out.
  */
-export default function LabTitle({ count }: { count: number }) {
+export default function LabTitle() {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"pre" | "in" | "post">("pre");
 
@@ -30,11 +30,9 @@ export default function LabTitle({ count }: { count: number }) {
   return (
     <div className={`lab-flag ${state}`} ref={ref} aria-hidden="true">
       <div className="lab-flag-in">
-        <p className="lab-flag-k">From the lab · {String(count).padStart(2, "0")} experiments</p>
         <p className="lab-flag-t">
           {WORD.split("").map((ch, i) => <span key={i} style={{ "--i": i } as React.CSSProperties}><b>{ch}</b></span>)}
         </p>
-        <p className="lab-flag-k">New techniques and ideas, tested without a brief</p>
       </div>
     </div>
   );

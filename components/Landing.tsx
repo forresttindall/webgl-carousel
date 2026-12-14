@@ -96,7 +96,7 @@ export default function Landing({ variant }: { variant: Variant }) {
         </section>
         <CaseStudies n={num.cases} items={cases} />
         <Lab items={experiments} />
-        <About n={num.about} cases={num.cases > 0} lab={experiments.length > 0} />
+        <About n={num.about} cases={num.cases > 0} lab={experiments.length > 0} variant={variant} />
       </div>
       <Reveal />
     </>

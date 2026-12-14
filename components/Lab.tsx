@@ -13,7 +13,7 @@ export default function Lab({ items }: { items: Experiment[] }) {
   return (
     <section className="lab" id="lab" aria-label="Lab experiments">
       <h2 className="sr-only">Experiments: new techniques, processes and ideas tested in the lab</h2>
-      <LabTitle count={items.length} />
+      <LabTitle />
       {items.map((x, i) => (
         <div className="stack-item lab-card" key={x.slug} role="group" aria-label={`Experiment: ${x.title}`}>
           <AutoVideo src={x.video} />
