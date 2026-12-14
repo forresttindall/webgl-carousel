@@ -145,7 +145,6 @@ export default function CaseStudyPage() {
         <HexField className="hexfield--foot" offset={1} fade="up" />
         <div className="about-cta" data-reveal="">
           <div className="cs-end-copy">
-            <span className="status"><span className="nav-dot" aria-hidden="true" />Booking from January</span>
             <p className="cs-p">Ready for the same treatment? Have a product or service that needs to look this good: beautiful, functional and unmistakably yours.</p>
           </div>
           <Link className="big-link" href="/contact" aria-label="Start a project">

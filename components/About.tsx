@@ -184,7 +184,6 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
 
       <div className="about-cta" id="contact" data-reveal="">
         <div className="cta-copy">
-          <span className="status"><span className="nav-dot" aria-hidden="true" />Booking from January</span>
           <p>{free
             ? "Send your dates and what you’re working on. I’ll reply within one business day."
             : "Have a project in mind? Most projects start around $6,500, and every one is scoped to fit your needs and budget."}</p>

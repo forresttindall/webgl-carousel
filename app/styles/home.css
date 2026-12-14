@@ -188,7 +188,6 @@
 }
 .about-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 32px;
              margin-top: clamp(96px, 12vw, 180px); padding-top: 28px; border-top: 1px solid rgba(255,255,255,.1); }
-.about-cta .status { display: flex; align-items: center; gap: 10px; font: 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--nav-mute); }
 .big-link { display: inline-flex; align-items: center; gap: .3em; color: var(--nav-ink); text-decoration: none;
             font-size: clamp(40px, 6.4vw, 116px); white-space: nowrap; font-weight: 400; letter-spacing: -.035em; line-height: .85; text-transform: uppercase; }
 .big-link .arrow { display: inline-grid; place-items: center; width: .8em; height: .8em; border-radius: 0;
