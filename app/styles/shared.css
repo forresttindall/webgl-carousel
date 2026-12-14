@@ -88,3 +88,8 @@ body { overflow-x: hidden; }
 .hexfield { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: clamp(560px, 100vh, 980px); overflow: hidden; pointer-events: none; background: #0b0c0e; }
 .hexfield--foot { top: auto; bottom: 0; height: clamp(440px, 70vh, 760px); }
 .hexfield canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* footer credit: quiet until hovered */
+.site-credit { color: inherit; text-decoration: none; transition: color .3s; }
+.site-credit b { font-weight: inherit; color: var(--nav-ink); transition: color .3s; }
+.site-credit:hover, .site-credit:hover b { color: var(--nav-red); }

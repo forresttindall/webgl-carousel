@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import SiteCredit from "@/components/SiteCredit";
 import ContactForm from "@/components/ContactForm";
 import HexField from "@/components/HexField";
 import DecodeTitle from "@/components/DecodeTitle";
@@ -51,6 +52,7 @@ export default function ContactPage() {
         <footer className="ct-foot">
           <span>© 2026 Zax Labs LLC</span>
           <span>Boise, Idaho · Working remotely</span>
+          <SiteCredit />
           <Link href="/">← Back to work</Link>
         </footer>
       </main>

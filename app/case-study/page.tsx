@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import SiteCredit from "@/components/SiteCredit";
 import AutoVideo from "@/components/AutoVideo";
 import CardIn from "@/components/CardIn";
 import DecodeTitle from "@/components/DecodeTitle";
@@ -156,6 +157,7 @@ export default function CaseStudyPage() {
         </div>
         <div className="about-foot">
           <span>© 2026 Zax Labs LLC</span>
+          <SiteCredit />
           <Link href="/">← Back to work</Link>
         </div>
       </section>

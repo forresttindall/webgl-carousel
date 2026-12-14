@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SiteCredit from "@/components/SiteCredit";
 import CardIn from "./CardIn";
 import HexField from "./HexField";
 import DecodeTitle from "./DecodeTitle";
@@ -222,6 +223,7 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
       <div className="about-foot">
         <span>© 2026 Zax Labs LLC</span>
         <span>Boise, Idaho · Working remotely</span>
+        <SiteCredit />
       </div>
     </section>
     </>
