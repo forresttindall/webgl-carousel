@@ -91,6 +91,8 @@
          /* comes in as a smaller, tilted card and straightens into place (--k from CardIn, 0 → 1) */
          transform-origin: 50% 0; transform: scale(calc(.88 + .12 * var(--k, 1))) rotate(calc((1 - var(--k, 1)) * -3deg));
          border-radius: calc((1 - var(--k, 1)) * 24px); }
+/* business page: Why Zax Labs + How it works sit in their own section ahead of About */
+.about--lead > .why { margin-top: 0; }
 .card-in { position: absolute; top: 0; left: 50%; width: 0; height: 0; }
 .stack { overflow-x: clip; }
 .about-photo { position: relative; margin: 0; max-width: 440px; }

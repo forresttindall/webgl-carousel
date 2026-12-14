@@ -75,7 +75,61 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
     ...(lab ? [{ href: "#lab", label: "Experiments" }] : []),
     { href: "#about", label: "About" },
   ];
+  // business: "Why Zax Labs" and "How it works" get their own section ahead of About
+  const lead = variant === "business";
+  const why = (
+      <div className="why">
+        <div className="process-head" data-reveal="">
+          <h3>Why Zax Labs</h3>
+          <p>What it means<br />for your business</p>
+        </div>
+        <ol className="why-grid" data-reveal="">
+          {WHY.map((w, i) => (
+            <li key={w.title}><span className="why-n">{pad(i + 1)}</span><h4>{w.title}</h4><p>{w.body}</p></li>
+          ))}
+        </ol>
+      </div>
+  );
+  const process = (
+    <div className="process">
+      <div className="process-head" data-reveal="">
+        <h3>{free ? "How I fit in" : "How it works"}</h3>
+        <p>{free ? <>Everything your producer<br />wants to know before booking</> : <>Index ({pad(n)}.1)<br />NDA friendly · W-9 ready</>}</p>
+      </div>
+      <ol className="steps" data-reveal="">
+        {steps.map((s, i) => (
+          <li className="step" tabIndex={0} key={s.title}>
+            <span className="step-num">{pad(i + 1)}</span>
+            <span className="step-plus" aria-hidden="true" />
+            <div>
+              <h4>{s.title}</h4>
+              <div className="step-body">
+                <div>
+                  <p>{s.body}</p>
+                  <div className="step-tags">{s.tags.map((t) => <span key={t}>{t}</span>)}</div>
+                  <Link className="step-link" href="/contact">{cta}</Link>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="process-note" data-reveal="">
+        {free
+          ? "Schedules on first and second holds · Ready to sign your NDA · W-9 ready"
+          : "Every project gets a fixed quote after our first call, with a few options to choose from. Most start around $6,500, paid in milestones as the work is approved."}
+      </p>
+    </div>
+  );
   return (
+    <>
+      {lead && (
+        <section className="about about--lead" aria-label="Why Zax Labs and how it works">
+          <CardIn />
+          {why}
+          {process}
+        </section>
+      )}
     <section className="about" id="about">
       <CardIn />
       <HexField />
@@ -117,49 +171,7 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
         </div>
       </div>
 
-      {variant === "business" && (
-        <div className="why">
-          <div className="process-head" data-reveal="">
-            <h3>Why Zax Labs</h3>
-            <p>What it means<br />for your business</p>
-          </div>
-          <ol className="why-grid" data-reveal="">
-            {WHY.map((w, i) => (
-              <li key={w.title}><span className="why-n">{pad(i + 1)}</span><h4>{w.title}</h4><p>{w.body}</p></li>
-            ))}
-          </ol>
-        </div>
-      )}
-
-      <div className="process">
-        <div className="process-head" data-reveal="">
-          <h3>{free ? "How I fit in" : "How it works"}</h3>
-          <p>{free ? <>Everything your producer<br />wants to know before booking</> : <>Index ({pad(n)}.1)<br />NDA friendly · W-9 ready</>}</p>
-        </div>
-        <ol className="steps" data-reveal="">
-          {steps.map((s, i) => (
-            <li className="step" tabIndex={0} key={s.title}>
-              <span className="step-num">{pad(i + 1)}</span>
-              <span className="step-plus" aria-hidden="true" />
-              <div>
-                <h4>{s.title}</h4>
-                <div className="step-body">
-                  <div>
-                    <p>{s.body}</p>
-                    <div className="step-tags">{s.tags.map((t) => <span key={t}>{t}</span>)}</div>
-                    <Link className="step-link" href="/contact">{cta}</Link>
-                  </div>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <p className="process-note" data-reveal="">
-          {free
-            ? "Schedules on first and second holds · Ready to sign your NDA · W-9 ready"
-            : "Every project gets a fixed quote after our first call, with a few options to choose from. Most start around $6,500, paid in milestones as the work is approved."}
-        </p>
-      </div>
+      {!lead && process}
 
       {free && (
         <div className="offers">
@@ -218,5 +230,6 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
         <span>Boise, Idaho · Working remotely</span>
       </div>
     </section>
+    </>
   );
 }
