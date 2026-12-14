@@ -17,7 +17,14 @@ export default function CardIn() {
       raf = 0;
       // the marker sits on the transform origin (top centre), so tilting and scaling never move it
       const top = el.getBoundingClientRect().top;
-      const k = Math.min(1, Math.max(0, 1 - (top - innerHeight * 0.12) / (innerHeight * 0.85)));
+      const start = innerHeight * 0.97; // flat-out small and tilted while the top is down here
+      // fully straight once the top is 12% down the screen, or at the bottom of the page if a short last
+      // section can never scroll that high (its top only gets as far as where it sits when scrolled to the end).
+      // Use the body's layout height: scrollHeight also counts the tilted card poking out, which would feed back.
+      const topAtEnd = top + scrollY - (document.body.offsetHeight - innerHeight);
+      const end = Math.min(start - 1, Math.max(innerHeight * 0.12, topAtEnd));
+      const raw = (start - top) / (start - end);
+      const k = raw > 0.995 ? 1 : Math.max(0, raw); // snap the last sub-pixel so it lands perfectly straight
       sec.style.setProperty("--k", k.toFixed(4));
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(update); };
