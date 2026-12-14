@@ -1,6 +1,9 @@
+import JsonLd from "@/components/JsonLd";
+import { ORG_ID, pageMeta, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteCredit from "@/components/SiteCredit";
+import SocialLinks from "@/components/SocialLinks";
 import AutoVideo from "@/components/AutoVideo";
 import CardIn from "@/components/CardIn";
 import DecodeTitle from "@/components/DecodeTitle";
@@ -11,10 +14,12 @@ import { SplitFlap } from "@/components/text";
 import "@/app/styles/home.css";
 import "@/app/styles/case-study.css";
 
-export const metadata: Metadata = {
-  title: "PerceptView Case Study: Eyes on the Skies",
-  description: "How video datasheets, 3D product renders and animation built a visual brand for a counter-drone company in a facts-only industry.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Eyes on the Skies — PerceptView Case Study | Zax Labs",
+  absoluteTitle: true,
+  description: "How video datasheets, 3D product renders and animation built a visual brand for PerceptView, a counter-drone company in a facts-only industry, and helped double its revenue.",
+  path: "/case-study",
+});
 
 const M = "/case-study";
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -47,9 +52,23 @@ function Head({ n, k, title }: { n: number; k: string; title: React.ReactNode })
 }
 
 /** Case study: PerceptView, video datasheets, renders and a launch film for a counter-drone company. */
+const ARTICLE_LD = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: "Eyes on the Skies — PerceptView Case Study",
+  description: "How video datasheets, 3D product renders and animation built a visual brand for PerceptView and helped double its revenue.",
+  url: `${SITE_URL}/case-study`,
+  image: `${SITE_URL}/case-study/opengraph-image`,
+  author: { "@id": ORG_ID },
+  publisher: { "@id": ORG_ID },
+  about: { "@type": "Organization", name: "PerceptView" },
+  inLanguage: "en-US",
+};
+
 export default function CaseStudyPage() {
   return (
     <main className="cs">
+      <JsonLd data={ARTICLE_LD} />
       <header className="cs-hero" id="top">
         <div className="cs-hero-v cs-hero-v--d"><AutoVideo src={`${M}/hero-desktop.mp4`} /></div>
         <div className="cs-hero-v cs-hero-v--m"><AutoVideo src={`${M}/hero-mobile.mp4`} /></div>
@@ -157,6 +176,7 @@ export default function CaseStudyPage() {
         </div>
         <div className="about-foot">
           <span>© 2026 Zax Labs LLC</span>
+          <SocialLinks />
           <SiteCredit />
           <Link href="/">← Back to work</Link>
         </div>

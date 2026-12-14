@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SiteCredit from "@/components/SiteCredit";
+import { SITE } from "@/lib/seo";
 import CardIn from "./CardIn";
 import HexField from "./HexField";
 import DecodeTitle from "./DecodeTitle";
@@ -215,6 +216,10 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
         <div className="foot-col">
           <span className="foot-k">Contact</span>
           <ul><li><Link href="/contact">Start a project</Link></li></ul>
+        </div>
+        <div className="foot-col">
+          <span className="foot-k">Follow</span>
+          <ul>{SITE.social.map((s) => <li key={s.href}><a href={s.href} target="_blank" rel="noopener me">{s.label}</a></li>)}</ul>
         </div>
         <div className="foot-col foot-col--end">
           <a className="foot-top" href="#top">Back to top ↑</a>

@@ -1,16 +1,19 @@
+import { pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteCredit from "@/components/SiteCredit";
+import SocialLinks from "@/components/SocialLinks";
 import ContactForm from "@/components/ContactForm";
 import HexField from "@/components/HexField";
 import DecodeTitle from "@/components/DecodeTitle";
 import EnterOnLoad from "@/components/EnterOnLoad";
 import "../styles/contact.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Contact",
-  description: "Start a project with Zax Labs, a motion design studio in Boise, Idaho.",
-};
+  description: "Start a project with Zax Labs, a motion design studio in Boise, Idaho. Tell us what you're making, where it will live and when you need it.",
+  path: "/contact",
+});
 
 const INFO = [
   ["Studio", "Zax Labs"],
@@ -52,6 +55,7 @@ export default function ContactPage() {
         <footer className="ct-foot">
           <span>© 2026 Zax Labs LLC</span>
           <span>Boise, Idaho · Working remotely</span>
+          <SocialLinks />
           <SiteCredit />
           <Link href="/">← Back to work</Link>
         </footer>

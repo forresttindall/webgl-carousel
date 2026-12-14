@@ -206,7 +206,7 @@
 .about-cta.in .big-link .arrow { transform: scale(1); transition-delay: .9s, 0s; }
 .about-cta.in .big-link:hover .arrow { transform: rotate(45deg); transition-delay: 0s; }
 .big-link:hover .arrow { background: var(--nav-red); }
-.foot-nav { display: grid; grid-template-columns: 1fr .5fr .5fr .5fr; gap: clamp(24px, 3vw, 60px); margin-top: 72px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.18); }
+.foot-nav { display: grid; grid-template-columns: 1fr .5fr .5fr .5fr .5fr; gap: clamp(24px, 3vw, 60px); margin-top: 72px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.18); }
 .foot-col ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
 .foot-k { font: 11px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--nav-mute); }
 .foot-col a, .foot-top { color: var(--nav-ink); text-decoration: none; font-size: clamp(18px, 1.6vw, 24px); letter-spacing: -.03em; text-transform: uppercase; line-height: 1.1; }
