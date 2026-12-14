@@ -1,3 +1,4 @@
+import Link from "next/link";
 import AutoVideo from "@/components/AutoVideo";
 import LabTitle from "@/components/LabTitle";
 import type { Experiment } from "@/lib/content";
@@ -21,6 +22,7 @@ export default function Lab({ items }: { items: Experiment[] }) {
             <span className="lab-n">Exp. {pad(i + 1)} / {pad(items.length)} · Lab experiment</span>
             <h3>{x.title}</h3>
             {x.summary && <p>{x.summary}</p>}
+            {x.href && <Link className="lab-link" href={x.href}>See the experiment <span aria-hidden="true">→</span></Link>}
           </div>
         </div>
       ))}

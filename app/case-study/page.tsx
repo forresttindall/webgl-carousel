@@ -105,6 +105,7 @@ export default function CaseStudyPage() {
           <Head n={3} k="Video datasheet · 550HD" title={<>The datasheet, reinvented for the phone.</>} />
           <p className="cs-p" data-reveal="">A one-minute video datasheet under 100 MB, sent as a file directly to decision-makers. No links, no security workarounds, no sales call required. Widescreen versions cover everything else.</p>
           <ul className="cs-specs" data-reveal="">{SPECS.map((s) => <li key={s}>{s}</li>)}</ul>
+          <Link className="lab-link cs-more" href="/projects/video-datasheet" data-reveal="">See the Video Datasheet project <span aria-hidden="true">→</span></Link>
         </div>
         <div className="cs-phone" data-reveal=""><AutoVideo src={`${M}/datasheet-vertical.mp4`} /></div>
       </section>
@@ -134,6 +135,7 @@ export default function CaseStudyPage() {
           <ul className="cs-list">{INDUSTRIES.map((s) => <li key={s}>{s}</li>)}<li className="cs-list-more">Plus geology, environmental science, agriculture and more.</li></ul>
           <p className="cs-p">A network and power distribution unit that daisy-chains and takes a range of control inputs, for building networked systems in rugged, extreme environments. The film introduced it to six industries beyond defense.</p>
         </div>
+        <Link className="lab-link cs-more" href="/projects/npdu" data-reveal="">See the NPDU Launch project <span aria-hidden="true">→</span></Link>
         <div className="cs-frame" data-reveal="">
           <VimeoPlayer id="1214110467" title="NPDU launch film"
                        poster="https://i.vimeocdn.com/video/2193648111-f7372285bdd11d0561c851c985ae65403cc29b543fc9366a53d335998a763707-d_1280" />

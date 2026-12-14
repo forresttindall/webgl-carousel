@@ -1,0 +1,41 @@
+{
+  "label": "Experiment",
+  "title": "Programmatic Kinetic Typography",
+  "film": {
+    "vimeo": "1249872475",
+    "hash": "44fab52371",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/programmatic-kinetic-typography/poster.jpg",
+  "brief": "Move type with rules instead of keyframes.",
+  "made": "Three studies, Sphere, Wave 1 and Wave 2, where the letters' motion is driven by code.",
+  "feature": {
+    "kicker": "More from the lab",
+    "title": "Procedural Animation",
+    "text": "Particles, systems and simulations from personal R&D.",
+    "href": "/projects/procedural-animation",
+    "cta": "See the experiment →"
+  },
+  "films": [
+    {
+      "vimeo": "1249872473",
+      "hash": "13b879ed64",
+      "aspect": "940/529",
+      "poster": "https://i.vimeocdn.com/video/2230361616-ba4f4bfef335d9ad9761afc273a499e42282ade1bfbe76cda32833e61ad44f30-d_1280"
+    },
+    {
+      "vimeo": "1249872474",
+      "hash": "0dca6052eb",
+      "aspect": "940/529",
+      "poster": "https://i.vimeocdn.com/video/2230361617-7578df2d03fc296f6dc2e0d363862f7008309b8a68ae130d6c7a972857191a9b-d_1280"
+    }
+  ],
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": ""
+    }
+  ],
+  "next": "procedural-animation",
+  "order": 11
+}

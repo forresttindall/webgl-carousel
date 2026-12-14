@@ -76,6 +76,7 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
     ...(cases ? [{ href: "#case-study", label: "Case study" }] : []),
     ...(lab ? [{ href: "#lab", label: "Experiments" }] : []),
     { href: "#about", label: "About" },
+    { href: "/work", label: "All work" },
   ];
   // the pitch comes before the bio: How it works (home), Why + How it works (business), How I fit in + Offers (freelance)
   const why = (

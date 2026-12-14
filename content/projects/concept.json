@@ -1,0 +1,27 @@
+{
+  "label": "Experiment",
+  "title": "Internal Concept",
+  "film": {
+    "vimeo": "1182510889",
+    "hash": "da827b5e94",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/concept/poster.jpg",
+  "brief": "Explore a visual direction for a series of launch videos for a new product in industrial automation.",
+  "made": "An internal concept film, made to test the look and pacing before committing to the full series.",
+  "feature": {
+    "kicker": "More from the lab",
+    "title": "Programmatic Kinetic Typography",
+    "text": "Type that builds itself. A personal experiment in code-driven kinetic typography.",
+    "href": "/projects/programmatic-kinetic-typography",
+    "cta": "See the experiment →"
+  },
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": ""
+    }
+  ],
+  "next": "tater-squares",
+  "order": 13
+}

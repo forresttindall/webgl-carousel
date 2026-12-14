@@ -7,6 +7,8 @@ Next.js (App Router) site for Zax Labs. Static pages:
 - `/freelance` Zach as a freelance motion designer (experiments, no case study)
 - `/case-study` the full PerceptView case study (copy in `app/case-study/page.tsx`, media in `public/case-study/`)
 - `/contact`
+- `/work` every project and experiment
+- `/projects/<name>` one page per project: film, brief, process material, credits (same URLs as zaxlabs.com)
 
 The three landing pages share one layout (`components/Landing.tsx`); only the hero and the case study change.
 Below the hero each runs: clients → reel → work → case study → lab experiments → about.
@@ -21,9 +23,10 @@ Needs Node 20.9 or newer.
 
 - `app/` — layout, pages, styles and favicons
 - `components/` — nav, hero title, WebGL carousel, brand hex field, decode titles, contact form
-- `content/` — work, experiments and case studies (see below)
+- `content/` — work, experiments, case studies and project pages (see below)
 - `lib/` — content loader, shared card frame, carousel shaders, fixed copy (deliverables, reel)
 - `public/videos/` — hero, carousel and card videos
+- `public/projects/` — project page stills, storyboards and style frames
 
 Type is Geist and Geist Mono (SIL OFL, from the `geist` package), self-hosted through next/font so
 every visitor sees the same fonts. PP Neue Machina and SF Mono aren't licensed for web hosting.
@@ -35,11 +38,13 @@ Each item is one JSON file. Copy the folder's `_template.json`, rename it, fill 
 
 | Folder | Shows in | Fields |
 | --- | --- | --- |
-| `content/work/` | the work index | `title`, `client`, `type` (`Client` or `Concept`), `roles`, `video`, `date` |
+| `content/work/` | the carousel | `title`, `client`, `type` (`Client` or `Concept`), `roles`, `video` (a loop) or `poster` (a still, held 5 s), `date` |
 | `content/experiments/` | the lab, on every landing page | `title`, `summary` (optional), `video`, `date` |
+| `content/projects/` | `/projects/<file name>` and `/work` | `label`, `title`, `client`, `roles`, `film` (Vimeo id and aspect), `poster`, `brief`, `made`, `feature`, `films`, `sections` (images, clips or phone), `credits`, `next`, `order` |
 | `content/case-studies/` | case study, on `/` and `/business` only | `client`, `stat`, `headline`, `summary`, `video`, `project` and `year` (optional, for the facts row), `href` (optional), `date` |
 
-Every section lists items newest first by `date` (`YYYY-MM-DD`). Files starting with `_` are ignored. A missing
+A work card or experiment links to the project page with the same file name, when there is one. Every section
+lists items newest first by `date` (`YYYY-MM-DD`); `/work` lists projects by `order`. Files starting with `_` are ignored. A missing
 field or a malformed date stops the build with a message naming the file.
 
 The demo reel (a Vimeo id, its poster, title and note) lives in `REEL` in `lib/projects.ts`.

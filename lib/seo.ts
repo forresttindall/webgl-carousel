@@ -56,12 +56,15 @@ export function pageMeta({
   description,
   path,
   absoluteTitle = false,
+  image,
 }: {
   title: string;
   description: string;
   path: string;
   /** use the title as-is instead of "Title — Zax Labs" */
   absoluteTitle?: boolean;
+  /** a share image, when the page has no opengraph-image file of its own */
+  image?: { url: string; width: number; height: number; alt: string };
 }): Metadata {
   const full = absoluteTitle ? title : `${title} | ${SITE.name}`;
   return {
@@ -75,7 +78,8 @@ export function pageMeta({
       url: path,
       title: full,
       description,
+      ...(image && { images: [image] }),
     },
-    twitter: { card: "summary_large_image", title: full, description },
+    twitter: { card: "summary_large_image", title: full, description, ...(image && { images: [image.url] }) },
   };
 }

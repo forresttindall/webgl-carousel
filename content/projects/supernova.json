@@ -1,0 +1,77 @@
+{
+  "label": "Concept",
+  "title": "The Supernova Cup",
+  "roles": [
+    "Design",
+    "Titles",
+    "2D",
+    "3D",
+    "Renders"
+  ],
+  "film": {
+    "vimeo": "852549544",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/supernova/poster.jpg",
+  "brief": "A title bumper for The Supernova Cup, a DOTA 2 Major tournament streamed on Twitch. Originally a storyboard assignment for School of Motion’s Design Bootcamp, I decided to take the concept beyond the boards and bring the title to life with a fully animated treatment.",
+  "made": "Design, title design, 2D animation, 3D animation, and compositing.",
+  "feature": {
+    "kicker": "Part of a series",
+    "title": "Everlearn.IO",
+    "text": "Another project from the School of Motion Design Bootcamp series.",
+    "href": "/projects/everlearn",
+    "cta": "See the project →"
+  },
+  "sections": [
+    {
+      "type": "clips",
+      "title": "Title Breakdown",
+      "items": [
+        {
+          "vimeo": "1250768612",
+          "aspect": "940/529",
+          "caption": "Title plate",
+          "poster": "https://i.vimeocdn.com/video/2231488928-9aa945772347ea5100941d0209a77fa4d9124dd853a9a1746f1a999763572676-d_1280"
+        },
+        {
+          "vimeo": "1250768611",
+          "aspect": "940/529",
+          "caption": "Title animation",
+          "poster": "https://i.vimeocdn.com/video/2231488924-3f3485fd8fe8145541d4372aa7dbe4d2c972f0410afddac2e7c89272ed1d0b0a-d_1280"
+        },
+        {
+          "vimeo": "1250768607",
+          "aspect": "940/529",
+          "caption": "Background light bands",
+          "poster": "https://i.vimeocdn.com/video/2231488917-1f78f3a92a1201f67a8fce8a751ca515f9d1e8b8c733691260ab28ba3aa40981-d_1280"
+        },
+        {
+          "vimeo": "1250768609",
+          "aspect": "940/529",
+          "caption": "Title animation · pass 1",
+          "poster": "https://i.vimeocdn.com/video/2231488920-053d7ea8fb9b291d49c4d4d9630d4f538b36acd38d33033be8207a877ddeaae7-d_1280"
+        },
+        {
+          "vimeo": "1250768610",
+          "aspect": "940/529",
+          "caption": "Title animation · pass 2",
+          "poster": "https://i.vimeocdn.com/video/2231488926-9bd56a5834f85f0d122346b6ecd4ffcf56c883ffe9e35fb3e471d9dd7f9d89a2-d_1280"
+        },
+        {
+          "vimeo": "1250768608",
+          "aspect": "940/529",
+          "caption": "Nova particles",
+          "poster": "https://i.vimeocdn.com/video/2231488921-ab3c3ea0f0e78f188381351ab80c83f68f19e4ffc1f8c44837b1962da6a6ad45-d_1280"
+        }
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": "Design · Titles · 2D · 3D · Renders"
+    }
+  ],
+  "next": "konnexion",
+  "order": 8
+}

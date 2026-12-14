@@ -1,0 +1,49 @@
+{
+  "label": "Client",
+  "title": "Tater Squares",
+  "client": "Simplot",
+  "roles": [
+    "Titles",
+    "2D",
+    "Comp",
+    "Edit"
+  ],
+  "film": {
+    "vimeo": "1203705560",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/tater-squares/poster.jpg",
+  "brief": "Teaming up with food photographer Teri Lynn Fisher and cinematographer Chris Burns, I helped bring this Simplot Foods campaign to life with a little extra visual seasoning. The goal: give Tater Squares® a fun, flavorful presentation with motion design that feels right at home in the food space.",
+  "made": "Editing, titles, 2D animation, color keying, rotoscoping, color correction, compositing, and sound design.",
+  "feature": {
+    "kicker": "More from the lab",
+    "title": "Programmatic Kinetic Typography",
+    "text": "Type that builds itself. A personal experiment in code-driven kinetic typography.",
+    "href": "/projects/programmatic-kinetic-typography",
+    "cta": "See the experiment →"
+  },
+  "films": [
+    {
+      "vimeo": "1239681633",
+      "aspect": "940/1671",
+      "poster": "https://i.vimeocdn.com/video/2217367595-3b436878c9aa2647b77ebf04d220627b16a0762adf0d6e83dc8cd2f3994457b5-d_960",
+      "caption": "Social cut"
+    }
+  ],
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": "Titles · 2D · Comp · Edit"
+    },
+    {
+      "name": "Teri Lynn Fisher",
+      "role": "Food Photographer"
+    },
+    {
+      "name": "Chris Burns",
+      "role": "Cinematographer"
+    }
+  ],
+  "next": "npdu",
+  "order": 1
+}

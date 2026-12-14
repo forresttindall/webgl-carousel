@@ -1,0 +1,34 @@
+{
+  "label": "Reel",
+  "title": "2025 Selected Work",
+  "roles": [
+    "Direction",
+    "Design",
+    "2D",
+    "3D",
+    "Renders",
+    "Edit"
+  ],
+  "film": {
+    "vimeo": "1164131421",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/2025/poster.jpg",
+  "brief": "A highlight reel of selected work from 2025.",
+  "made": "Direction, design, 2D animation, 3D animation, 3D modeling, rendering, and editing.",
+  "feature": {
+    "kicker": "Featured project",
+    "title": "NPDU Launch Film",
+    "text": "The product film behind PerceptView's 2× revenue growth.",
+    "href": "/projects/npdu",
+    "cta": "See the project →"
+  },
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": "Direction · Design · 2D · 3D · Renders · Edit"
+    }
+  ],
+  "next": "tater-squares",
+  "order": 10
+}

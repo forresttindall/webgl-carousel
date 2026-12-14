@@ -259,6 +259,12 @@
                 font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--nav-mute); white-space: nowrap; }
 .car-cap-n { color: var(--nav-red); }
 .car-cap-r { flex-basis: 100%; text-align: right; color: rgba(243,241,236,.34); letter-spacing: .06em; }
+/* the way into the project page: the one live part of the caption */
+.car-cap-link { flex-basis: 100%; text-align: right; color: var(--nav-red); text-decoration: none; pointer-events: auto; }
+.car-cap-link:hover, .car-cap-link:focus-visible { color: var(--nav-ink); }
+.car-cap-link span { display: inline-block; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+.car-cap-link:hover span { transform: translateX(4px); }
+.car-cap.out .car-cap-link { pointer-events: none; }
 .car-cap--reel { align-items: center; }
 .car-cap--reel .car-cap-name { align-items: center; overflow: visible; }
 @media (max-width: 720px) {
@@ -269,6 +275,7 @@
   .car-cap-p::before { content: none; }
   .car-cap-meta { justify-content: flex-start; max-width: none; }
   .car-cap-r { text-align: left; }
+  .car-cap-link { text-align: left; }
   .car-cap--reel .car-cap-name { flex-direction: row; justify-content: space-between; width: 100%; }
 }
 
@@ -339,3 +346,8 @@
 @media (max-width: 720px) {
   .clients-row { column-gap: 14px; }
 }
+.lab-link { display: inline-block; margin-top: 18px; font: 11px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+            color: var(--nav-ink); text-decoration: none; pointer-events: auto; border-bottom: 1px solid rgba(243,241,236,.4); padding-bottom: 3px; }
+.lab-link:hover, .lab-link:focus-visible { color: var(--nav-red); border-color: var(--nav-red); }
+.lab-link span { display: inline-block; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+.lab-link:hover span { transform: translateX(4px); }

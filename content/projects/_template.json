@@ -1,0 +1,25 @@
+{
+  "label": "Client",
+  "title": "Project name",
+  "client": "Client name",
+  "roles": ["Direction", "2D", "Edit"],
+  "film": { "vimeo": "123456789", "aspect": "16/9" },
+  "poster": "/projects/your-project/poster.jpg",
+  "brief": "What the project set out to do.",
+  "made": "What you made on it.",
+  "feature": {
+    "kicker": "More from the lab",
+    "title": "Another project",
+    "text": "One line on why it's related.",
+    "href": "/projects/another-project",
+    "cta": "See the project"
+  },
+  "films": [{ "vimeo": "123456789", "aspect": "16/9", "caption": "Optional: a second film" }],
+  "sections": [
+    { "type": "images", "title": "Storyboards", "items": [{ "src": "/projects/your-project/board-01.jpg", "alt": "Storyboard 1" }] },
+    { "type": "clips", "title": "Breakdown", "items": [{ "vimeo": "123456789", "aspect": "1/1", "caption": "Pass 1" }] }
+  ],
+  "credits": [{ "name": "Zach Hawkins", "role": "Direction · 2D · Edit" }],
+  "next": "another-project",
+  "order": 99
+}

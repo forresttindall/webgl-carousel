@@ -1,0 +1,34 @@
+{
+  "label": "Client · Solo",
+  "title": "NPDU Launch",
+  "client": "PerceptView",
+  "roles": [
+    "Direction",
+    "2D",
+    "3D",
+    "Renders",
+    "Edit"
+  ],
+  "film": {
+    "vimeo": "1214110467",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/npdu/poster.jpg",
+  "brief": "PerceptView was launching its NPDU, a ruggedized power and network distribution unit built for reliable operation in demanding environments. The launch film introduced the product across six industries: mining, oil and gas, utilities, rail, telecom, and construction. The challenge was to communicate technical details while showing new markets what the technology could make possible.",
+  "made": "Concept, script, direction, voice-over, 2D animation, 3D animation, rendering, and editing.",
+  "feature": {
+    "kicker": "The result",
+    "title": "2× Revenue Growth",
+    "text": "In 2025, the year the animated video datasheets rolled out. From my case study with PerceptView.",
+    "href": "/case-study",
+    "cta": "Read the case study →"
+  },
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": "Direction · 2D · 3D · Renders · Edit"
+    }
+  ],
+  "next": "everlearn",
+  "order": 2
+}

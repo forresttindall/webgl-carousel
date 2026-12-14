@@ -11,4 +11,5 @@ export const REEL = {
   aspect: 16 / 9,
   title: "Demo Reel",
   note: "2025 Selected Work",
+  href: "/projects/2025", // its page: the brief, credits and the full 2025 cut
 };

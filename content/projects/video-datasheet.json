@@ -1,0 +1,82 @@
+{
+  "label": "Client",
+  "title": "Video Datasheet",
+  "client": "PerceptView",
+  "roles": [
+    "Direction",
+    "Design",
+    "2D",
+    "3D",
+    "Renders",
+    "Edit"
+  ],
+  "film": {
+    "vimeo": "1056880037",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/video-datasheet/poster.jpg",
+  "brief": "The centerpiece of my PerceptView case study. This project explored a different way to reach decision-makers in secure, niche digital spaces: a lightweight, highly visual product datasheet designed for mobile viewing and direct delivery through encrypted messaging. Under 100MB, vertical in format, and built around facts and specs—no fluff.",
+  "made": "Direction, concept, style frames, storyboards, script, design, 2D animation, 3D animation, texture shading, rendering, and editing.",
+  "feature": {
+    "kicker": "The result",
+    "title": "2× Revenue Growth",
+    "text": "In 2025, the year these animated video datasheets rolled out. From my case study with PerceptView.",
+    "href": "/case-study",
+    "cta": "Read the case study →"
+  },
+  "sections": [
+    {
+      "type": "phone",
+      "kicker": "Mobile version",
+      "title": "The Datasheet, Reinvented for the Phone",
+      "text": "A one-minute video datasheet under 100 MB, sent as a file directly to decision-makers. No links, no security workarounds, no sales call required. Widescreen versions cover everything else.",
+      "specs": [
+        "~60 sec",
+        "Under 100 MB",
+        "9:16 and 16:9 versions",
+        "Optimized for encrypted mobile messaging"
+      ],
+      "video": "/case-study/datasheet-vertical.mp4"
+    },
+    {
+      "type": "images",
+      "title": "Mockup Renders",
+      "items": [
+        {
+          "src": "/projects/video-datasheet/mockup-renders-01.jpg",
+          "alt": "PerceptView datasheet mockup render 2"
+        },
+        {
+          "src": "/projects/video-datasheet/mockup-renders-02.jpg",
+          "alt": "PerceptView datasheet mockup render 3"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "title": "Style Frames",
+      "items": [
+        {
+          "src": "/projects/video-datasheet/style-frames-01.jpg",
+          "alt": "PerceptView datasheet style frame, direction C"
+        },
+        {
+          "src": "/projects/video-datasheet/style-frames-02.jpg",
+          "alt": "PerceptView datasheet style frame, direction B"
+        },
+        {
+          "src": "/projects/video-datasheet/style-frames-03.jpg",
+          "alt": "PerceptView datasheet style frame, direction A"
+        }
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": "Direction · Design · 2D · 3D · Renders · Edit"
+    }
+  ],
+  "next": "boise-design-week",
+  "order": 6
+}

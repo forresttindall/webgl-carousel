@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { WorkItem } from "@/lib/content";
 import { CARD_ASPECT, CARD_CORNER, cardFrame } from "@/lib/card-frame";
@@ -22,18 +23,19 @@ const VIMEO = "https://player.vimeo.com";
 // after landing, the index stays pinned for the rest of the scroll, so the work can't be skipped past in one flick
 const GROW_END = 0.2, FULL_AT = 0.3, SHRINK_START = 0.42, LAND_AT = 0.62;
 const HANDOFF_MS = 700;           // pause on the landed reel before the index moves on
+const STILL_MS = 5000;            // how long a card with a still (no loop yet) holds before the index moves on
 
 /** The reel opens the index: it plays full screen, shrinks into the front card, and hands over to the work when it ends. */
-export type ReelSlot = { vimeo: string; poster: string; aspect: number; title: string; note: string };
+export type ReelSlot = { vimeo: string; poster: string; aspect: number; title: string; note: string; href?: string };
 
-type Caption = { n: string; k: string; c: string; p: string; r: string; reel: boolean; out: boolean };
+type Caption = { n: string; k: string; c: string; p: string; r: string; href?: string; reel: boolean; out: boolean };
 const pad = (n: number) => String(n).padStart(2, "0");
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const captionFor = (work: WorkItem[], reel: ReelSlot, vi: number, out = false): Caption => {
-  if (vi < 0) return { n: "Reel", k: reel.note, c: reel.title, p: "", r: "", reel: true, out };
+  if (vi < 0) return { n: "Reel", k: reel.note, c: reel.title, p: "", r: "", href: reel.href, reel: true, out };
   const v = work[vi];
-  return { n: `${pad(vi + 1)}/${pad(work.length)}`, k: v.type, c: v.client, p: v.title, r: v.roles.join(" · "), reel: false, out };
+  return { n: `${pad(vi + 1)}/${pad(work.length)}`, k: v.type, c: v.client, p: v.title, r: v.roles.join(" · "), href: v.href, reel: false, out };
 };
 
 type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
@@ -149,9 +151,9 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
 
     // ------------------------------------------------------------ cards
     // slot 0 is the reel (vi -1): the Vimeo player on the page plays it, the card shows its poster while it's in the stack.
-    // The work follows, repeated so the stack stays full.
+    // The work follows, repeated so the stack stays full. Work with no loop yet shows its still.
     const slots: { src: string; vi: number }[] = [{ src: reel.poster, vi: -1 }];
-    while (slots.length < MIN_SLOTS) work.forEach((v, vi) => slots.push({ src: v.video, vi }));
+    while (slots.length < MIN_SLOTS) work.forEach((v, vi) => slots.push({ src: (v.video ?? v.poster)!, vi }));
     const timers = new Set<number>();
     const newTex = () => {
       const tex = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -166,12 +168,12 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
                   tex: WebGLTexture; ready: number; dirty: boolean; aspect: number };
     const items: Item[] = slots.map((v, i) => {
       const it: Item = { ...v, i, el: null, img: null, tex: newTex(), ready: 0, dirty: false, aspect: 1920 / 823 };
-      if (v.vi < 0) {
+      if (v.vi < 0 || !work[v.vi].video) {
         const img = new Image();
         img.crossOrigin = "anonymous";
         img.onload = () => { it.aspect = img.naturalWidth / img.naturalHeight; it.dirty = true; };
         img.src = v.src;
-        it.img = img; it.aspect = reel.aspect;
+        it.img = img; it.aspect = v.vi < 0 ? reel.aspect : 16 / 9;
         return it;
       }
       const el = document.createElement("video");
@@ -232,14 +234,25 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
     let landed = false;   // the reel has shrunk back into the index
     let handedOff = false; // the index has moved on from the reel since it landed
 
+    // a still card holds for STILL_MS, then counts as ended
+    let stillTimer = 0;
+    const holdStill = (it: Item) => {
+      clearTimeout(stillTimer);
+      stillTimer = window.setTimeout(() => onEnded(it), STILL_MS);
+    };
     const playCurrent = () => {
       if (!glVisible) return;
       const it = items[current];
-      if (!it.el) { reel0.play(true); return; }
+      if (it.vi < 0) { reel0.play(true); return; }
+      if (!it.el) { holdStill(it); return; }
       it.el.currentTime = 0;
       it.el.play().catch(() => {});
     };
-    const pauseItem = (it: Item) => { if (it.el) it.el.pause(); else reel0.pause(); };
+    const pauseItem = (it: Item) => {
+      if (it.el) it.el.pause();
+      else if (it.vi < 0) reel0.pause();
+      else clearTimeout(stillTimer);
+    };
     const park = (it: Item) => { if (it.el && items.indexOf(it) !== current) it.el.currentTime = Math.min(0.6, it.el.duration * 0.2 || 0); };
     const goTo = (next: number) => {
       setCap((c) => ({ ...c, out: true }));
@@ -267,7 +280,7 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
     const onEnded = (it: Item) => {
       if (it.i !== current || anim) return;
       // the reel loops while it's the feature; once it's in the index, the index moves on
-      if (!it.el && !landed) { reel0.play(true); return; }
+      if (it.vi < 0 && !landed) { reel0.play(true); return; }
       goTo(current + 1);
     };
     items.forEach((it) => it.el?.addEventListener("ended", () => onEnded(it)));
@@ -495,6 +508,7 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
       const it = items[current];
       if (!glVisible) pauseItem(it);
       else if (!anim && it.el && it.el.paused) it.el.play().catch(() => {});
+      else if (!anim && !it.el && it.vi >= 0) holdStill(it);
     });
     io.observe(canvas);
 
@@ -503,6 +517,7 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
       cancelAnimationFrame(introRaf);
       io.disconnect();
       timers.forEach(clearTimeout);
+      clearTimeout(stillTimer);
       removeEventListener("resize", resize);
       removeEventListener("resize", onScroll);
       removeEventListener("scroll", onScroll);
@@ -545,7 +560,10 @@ export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelS
         </div>
         {noGL && <p className="car-cap" style={{ top: "50%" }}>WebGL2 isn&rsquo;t available in this browser.</p>}
         <div ref={capRef} className={`car-cap${cap.reel ? " car-cap--reel" : ""}${cap.out ? " out" : ""}`} aria-live="polite" hidden={noGL}>
-          <span className="car-cap-meta"><span className="car-cap-n">{cap.n}</span><span className="car-cap-k">{cap.k}</span>{cap.r && <span className="car-cap-r">{cap.r}</span>}</span>
+          <span className="car-cap-meta">
+            <span className="car-cap-n">{cap.n}</span><span className="car-cap-k">{cap.k}</span>{cap.r && <span className="car-cap-r">{cap.r}</span>}
+            {cap.href && <Link className="car-cap-link" href={cap.href} tabIndex={cap.out ? -1 : 0}>{cap.reel ? "About the reel" : "View project"} <span aria-hidden="true">→</span></Link>}
+          </span>
           <span className="car-cap-name">
             <b className="car-cap-c">{cap.c}</b>
             {cap.reel ? <SoundButton on={sound} onToggle={toggleSound} /> : <span className="car-cap-p">{cap.p}</span>}

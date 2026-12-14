@@ -1,0 +1,129 @@
+{
+  "label": "Concept",
+  "title": "Everlearn.IO",
+  "roles": [
+    "Direction",
+    "Design",
+    "Titles",
+    "2D",
+    "Edit"
+  ],
+  "film": {
+    "vimeo": "852550567",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/everlearn/poster.jpg",
+  "brief": "A :15 ad for an online education platform, built around an existing brand and script. The direction called for a clean, visually simple approach. Originally a storyboard assignment for School of Motion’s Design Bootcamp, I took the project beyond the brief and brought it all the way to a finished animation.",
+  "made": "Direction, titles, design, animation, and editing.",
+  "feature": {
+    "kicker": "Part of a series",
+    "title": "Expedition 100",
+    "text": "Another project from the School of Motion Design Bootcamp series.",
+    "href": "/projects/expedition-100",
+    "cta": "See the project →"
+  },
+  "sections": [
+    {
+      "type": "images",
+      "title": "Storyboards",
+      "items": [
+        {
+          "src": "/projects/everlearn/storyboards-01.jpeg",
+          "alt": "Everlearn storyboard 1"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-02.jpeg",
+          "alt": "Everlearn storyboard 2"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-03.jpeg",
+          "alt": "Everlearn storyboard 3"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-04.jpeg",
+          "alt": "Everlearn storyboard 4"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-05.jpeg",
+          "alt": "Everlearn storyboard 5"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-06.jpeg",
+          "alt": "Everlearn storyboard 6"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-07.jpeg",
+          "alt": "Everlearn storyboard 7"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-08.jpeg",
+          "alt": "Everlearn storyboard 8"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-09.jpeg",
+          "alt": "Everlearn storyboard 9"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-10.jpeg",
+          "alt": "Everlearn storyboard 10"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-11.jpeg",
+          "alt": "Everlearn storyboard 11"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-12.jpeg",
+          "alt": "Everlearn storyboard 12"
+        },
+        {
+          "src": "/projects/everlearn/storyboards-13.jpeg",
+          "alt": "Everlearn storyboard 13"
+        }
+      ]
+    },
+    {
+      "type": "clips",
+      "title": "Simulations",
+      "items": [
+        {
+          "vimeo": "1250258171",
+          "aspect": "940/528",
+          "poster": "https://i.vimeocdn.com/video/2230849039-347bf56c9f032fc5481e9f5c4d271fd8fb1a995930378fb5fc91bccbaaae5839-d_640"
+        },
+        {
+          "vimeo": "1250258172",
+          "aspect": "940/528",
+          "poster": "https://i.vimeocdn.com/video/2230849025-62023a2444536f58392ba76e29f66410a35aca3fd3c760ad4c0e6ef0274a9bdb-d_640"
+        },
+        {
+          "vimeo": "1250258170",
+          "aspect": "940/528",
+          "poster": "https://i.vimeocdn.com/video/2230849023-e7c9970dbcff033f49c539403861e8fea6040840c82657f545792eb697418304-d_640"
+        },
+        {
+          "vimeo": "1250258169",
+          "aspect": "940/528",
+          "poster": "https://i.vimeocdn.com/video/2230850088-01165b14b8f66074b67845b03bba6aacfaf4ffb2f6e94538b3e3405a6fb2eee5-d_640"
+        },
+        {
+          "vimeo": "1250258173",
+          "aspect": "940/528",
+          "poster": "https://i.vimeocdn.com/video/2230849036-9079e0d2c57b76c8d5a27adf898264417ad4530db84c376d1c5394f0236750bb-d_640"
+        },
+        {
+          "vimeo": "1250258178",
+          "aspect": "940/528",
+          "poster": "https://i.vimeocdn.com/video/2230849041-317cd60202e580c9f78c334c3a6ec6fd85186323d0dfda46ce46d945543c52fa-d_640"
+        }
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": "Direction · Design · Titles · 2D · Edit"
+    }
+  ],
+  "next": "quantix",
+  "order": 3
+}

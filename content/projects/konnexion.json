@@ -1,0 +1,34 @@
+{
+  "label": "Client",
+  "title": "Festival Aftermovie",
+  "client": "Konnexion Music Festival",
+  "roles": [
+    "Direction",
+    "Design",
+    "Titles",
+    "2D",
+    "Edit"
+  ],
+  "film": {
+    "vimeo": "1144165443",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/konnexion/poster.jpg",
+  "brief": "Konnexion Music Festival was Idaho's largest EDM festival: a weekend of top electronic music and camping in the Idaho mountains. The goal was to capture the spirit of the fest and cut it into an epic aftermovie. I directed a team of videographers on site, then edited, designed and finished the film.",
+  "made": "Direction, design, titles, 2D animation, and editing.",
+  "feature": {
+    "kicker": "More from the lab",
+    "title": "Procedural Animation",
+    "text": "Particles, systems and simulations from personal R&D.",
+    "href": "/projects/procedural-animation",
+    "cta": "See the experiment →"
+  },
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": "Direction · Design · Titles · 2D · Edit"
+    }
+  ],
+  "next": "tater-squares",
+  "order": 9
+}

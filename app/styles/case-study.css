@@ -86,3 +86,4 @@
 .cs-end .about-foot a { color: inherit; text-decoration: none; }
 .cs-end .about-foot a:hover { color: var(--nav-red); }
 .cs-end-copy .cs-p { margin-top: 14px; max-width: 26em; }
+.cs-more { display: table; margin-top: 28px; }

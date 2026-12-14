@@ -1,0 +1,79 @@
+{
+  "label": "Concept",
+  "title": "Quantix Microsystems",
+  "roles": [
+    "Direction",
+    "Design",
+    "2D",
+    "3D",
+    "Renders",
+    "Edit"
+  ],
+  "film": {
+    "vimeo": "931562949",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/quantix/poster.jpg",
+  "brief": "A speculative product launch for a fictional company and product. The challenge was to build a complete visual identity and introduce the product through an elevated blend of design, animation, and technical storytelling.",
+  "made": "Branding, logo design, typography, color, design, script, 2D animation, 3D modeling, 3D animation, rendering, editing, and technical diagrams.",
+  "feature": {
+    "kicker": "Behind the scenes",
+    "title": "Procedural Animation",
+    "text": "Test animations and experiments that laid the groundwork for the Quantix Microsystems product intro.",
+    "href": "/projects/procedural-animation",
+    "cta": "See the experiment →"
+  },
+  "films": [
+    {
+      "vimeo": "935005946",
+      "aspect": "940/529",
+      "poster": "https://i.vimeocdn.com/video/1833992515-223bd4156b74df2c90062c3d7c159c6de4eb53b30b251ae26ba84db0ddf3b439-d_1280"
+    }
+  ],
+  "sections": [
+    {
+      "type": "images",
+      "title": "Brand Identity",
+      "items": [
+        {
+          "src": "/projects/quantix/brand-identity-01.jpeg",
+          "alt": "Quantix Microsystems logo system"
+        },
+        {
+          "src": "/projects/quantix/brand-identity-02.jpeg",
+          "alt": "Quantix Microsystems color palette"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "title": "Technical Diagrams",
+      "items": [
+        {
+          "src": "/projects/quantix/technical-diagrams-01.jpeg",
+          "alt": "XZ1 block diagram"
+        },
+        {
+          "src": "/projects/quantix/technical-diagrams-02.jpeg",
+          "alt": "XZ1 module functions diagram"
+        },
+        {
+          "src": "/projects/quantix/technical-diagrams-03.jpeg",
+          "alt": "XZ1 efficiency versus output load chart"
+        },
+        {
+          "src": "/projects/quantix/technical-diagrams-04.jpeg",
+          "alt": "XZ1 accuracy across temperature range chart"
+        }
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": "Direction · Design · 2D · 3D · Renders · Edit"
+    }
+  ],
+  "next": "expedition-100",
+  "order": 4
+}

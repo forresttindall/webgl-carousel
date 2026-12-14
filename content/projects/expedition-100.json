@@ -1,0 +1,134 @@
+{
+  "label": "Concept",
+  "title": "Expedition 100: Mission to Mars",
+  "client": "NASA TV (spec)",
+  "roles": [
+    "Direction",
+    "Design",
+    "2D",
+    "Comp",
+    "Edit"
+  ],
+  "film": {
+    "vimeo": "869394990",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/expedition-100/poster.jpg",
+  "brief": "An intro and visual treatment for a new NASA TV show, originally developed for School of Motion’s Design Bootcamp. Starting with a supplied logo, script, imagery, and footage, I developed style frames and storyboards, then took the project further on my own time to create a fully animated intro.",
+  "made": "Direction, design, 2D animation, compositing, titles, and editing. Procedural fire, flames, smoke, and rocket exhaust created using native After Effects tools—no plugins or add-ons required.",
+  "feature": {
+    "kicker": "Part of a series",
+    "title": "The Supernova Cup",
+    "text": "Another project from the School of Motion Design Bootcamp series.",
+    "href": "/projects/supernova",
+    "cta": "See the project →"
+  },
+  "films": [
+    {
+      "vimeo": "996011459",
+      "hash": "62da30b1e0",
+      "aspect": "940/627",
+      "poster": "https://i.vimeocdn.com/video/1912152449-6b223d5bfc50befd650f459454bd259dcd0ee85d963b23f4b23a47afd29adde4-d_1280"
+    }
+  ],
+  "sections": [
+    {
+      "type": "images",
+      "title": "Storyboards",
+      "items": [
+        {
+          "src": "/projects/expedition-100/storyboards-01.jpeg",
+          "alt": "Mission to Mars design board 1"
+        },
+        {
+          "src": "/projects/expedition-100/storyboards-02.jpeg",
+          "alt": "Mission to Mars design board 2"
+        },
+        {
+          "src": "/projects/expedition-100/storyboards-03.jpeg",
+          "alt": "Mission to Mars design board 3"
+        },
+        {
+          "src": "/projects/expedition-100/storyboards-04.jpeg",
+          "alt": "Mission to Mars design board 4"
+        },
+        {
+          "src": "/projects/expedition-100/storyboards-05.jpeg",
+          "alt": "Mission to Mars design board 5"
+        },
+        {
+          "src": "/projects/expedition-100/storyboards-06.jpeg",
+          "alt": "Mission to Mars design board 6"
+        }
+      ]
+    },
+    {
+      "type": "clips",
+      "title": "Compositing Breakdown",
+      "items": [
+        {
+          "vimeo": "1250739067",
+          "aspect": "940/940",
+          "caption": "Particle matte · fractal colorization",
+          "poster": "https://i.vimeocdn.com/video/2231453402-f013eee7a76bb323bb33b476f115d2a9b2a1fc1bfdc427c6bf920bc038d40000-d_640"
+        },
+        {
+          "vimeo": "1250739071",
+          "aspect": "940/940",
+          "caption": "Particles + fractal matte",
+          "poster": "https://i.vimeocdn.com/video/2231453408-44589f6c8fc73f189e8403e7ab40ff3527bcf29886d50f4b9d6675a6dbe1f9d8-d_640"
+        },
+        {
+          "vimeo": "1250739048",
+          "aspect": "940/940",
+          "caption": "Exclusion layer",
+          "poster": "https://i.vimeocdn.com/video/2231453394-d5873788563a36a6547d3f08770450c91508b263ef929e3342efd0735b749de4-d_640"
+        },
+        {
+          "vimeo": "1250739087",
+          "aspect": "940/940",
+          "caption": "Rocket flame · pre-comp",
+          "poster": "https://i.vimeocdn.com/video/2231453415-eb64404682cec1108e6926a4daf7e5d42259a7bda1de539f402998110751f934-d_640"
+        },
+        {
+          "vimeo": "1250739070",
+          "aspect": "940/1410",
+          "caption": "Rocket flame · composite pass 2",
+          "poster": "https://i.vimeocdn.com/video/2231453403-87e93b3c1613145a9d6c0958e807d7191cd6f2be4addab166071636d26feb41f-d_640"
+        },
+        {
+          "vimeo": "1250739069",
+          "aspect": "940/1263",
+          "caption": "Engine plate + flame + particles",
+          "poster": "https://i.vimeocdn.com/video/2231453409-843153b9830388b017ea091a0e17a055cf8299b48c491417337007f004fc99f8-d_640"
+        },
+        {
+          "vimeo": "1250739050",
+          "aspect": "940/528",
+          "caption": "Color grade",
+          "poster": "https://i.vimeocdn.com/video/2231453389-bdf8d7285dac439783328e3c534b2a83f22d36d5d6207f865eccad78c8685803-d_640"
+        },
+        {
+          "vimeo": "1250739047",
+          "aspect": "940/528",
+          "caption": "Full composite",
+          "poster": "https://i.vimeocdn.com/video/2231453392-fc724bdd61dbdaa06fa2077a8546e1930c47c6d31f34635866ea493ce606f782-d_640"
+        },
+        {
+          "vimeo": "1250739049",
+          "aspect": "940/528",
+          "caption": "Final shot",
+          "poster": "https://i.vimeocdn.com/video/2231453391-daca1fbcbc6cf62cc2d1164acca6a62e0d30bffc93118166fcb7c3a9449cd98a-d_640"
+        }
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": "Direction · Design · 2D · Comp · Edit"
+    }
+  ],
+  "next": "video-datasheet",
+  "order": 5
+}

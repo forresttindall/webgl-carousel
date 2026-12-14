@@ -1,0 +1,40 @@
+{
+  "label": "Experiment",
+  "title": "Procedural Animation",
+  "film": {
+    "vimeo": "1249872994",
+    "hash": "b2e6218723",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/procedural-animation/poster.jpg",
+  "brief": "Use programmatic techniques, like node trees, to model and animate abstract 3D scenes with as few keyframes as possible.",
+  "made": "Seamless loops driven by Blender Geometry Nodes, where every move comes from the node setup. The same procedural technique built the temperature map in the Quantix project, a 3D data map animated over the product.",
+  "feature": {
+    "kicker": "Put to work",
+    "title": "Quantix Microsystems",
+    "text": "These experiments laid the groundwork for the Quantix Microsystems product intro.",
+    "href": "/projects/quantix",
+    "cta": "See the project →"
+  },
+  "films": [
+    {
+      "vimeo": "1249872995",
+      "hash": "8ec91853d2",
+      "aspect": "940/529",
+      "poster": "https://i.vimeocdn.com/video/2230362345-74e9a399824502fc15cf8fe934dd544971861ab08cd93f2a024d6a46f33b62a7-d_1280"
+    },
+    {
+      "vimeo": "1250782255",
+      "aspect": "940/529",
+      "poster": "https://i.vimeocdn.com/video/2231504921-1a6c8a1a761486137d9c431be55f98ba82fbe6483ac0143b8a2deb8bdc7c6002-d_1280"
+    }
+  ],
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": ""
+    }
+  ],
+  "next": "concept",
+  "order": 12
+}

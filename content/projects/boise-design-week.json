@@ -1,0 +1,59 @@
+{
+  "label": "Client",
+  "title": "Launch",
+  "client": "Boise Design Week",
+  "roles": [
+    "Design",
+    "Titles",
+    "2D",
+    "Edit"
+  ],
+  "film": {
+    "vimeo": "1182280374",
+    "aspect": "940/529"
+  },
+  "poster": "/projects/boise-design-week/poster.jpg",
+  "brief": "On-stage motion graphics for the first Boise Design Week. The package included a 30-minute countdown loop leading into the event kickoff, a walk-up loop designed for each speaker, and a logo animation. The launch reel cuts live-action footage from the event together with the graphics.",
+  "made": "Design, 2D animation, titles, and editing.",
+  "feature": {
+    "kicker": "More from the lab",
+    "title": "Internal Concept",
+    "text": "A concept piece from the lab, testing new looks and techniques.",
+    "href": "/projects/concept",
+    "cta": "See the experiment →"
+  },
+  "sections": [
+    {
+      "type": "clips",
+      "title": "Deliverables",
+      "items": [
+        {
+          "vimeo": "1250759452",
+          "aspect": "940/940",
+          "caption": "Animated logo",
+          "poster": "https://i.vimeocdn.com/video/2231479313-b1d156cebb105e90d8aed4ef49edaa7809039db449d259c8ff2369973eb33845-d_640"
+        },
+        {
+          "vimeo": "1250760122",
+          "aspect": "940/529",
+          "caption": "Guest walk-up loop",
+          "poster": "https://i.vimeocdn.com/video/2231479408-ac554f4fd1939fe6aebef014b09427b0a60e71b4854d6e23b751f83293b0f9d4-d_1280"
+        },
+        {
+          "vimeo": "1250760497",
+          "aspect": "940/470",
+          "caption": "30-second countdown launch",
+          "poster": "https://i.vimeocdn.com/video/2231479499-d04ec1635fc501bdfe4e9c44b161e3818226735c5401d8048e556c0d32b31a4d-d_1280"
+        }
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "name": "Zach Hawkins",
+      "role": "Design · Titles · 2D · Edit"
+    }
+  ],
+  "next": "supernova",
+  "order": 7
+}
