@@ -142,7 +142,7 @@ export default function CaseStudyPage() {
 
       <section className="cs-end">
         <CardIn />
-        <HexField className="field--foot" offset={1} fade="up" />
+        <HexField className="hexfield--foot" offset={1} fade="up" />
         <div className="about-cta" data-reveal="">
           <div className="cs-end-copy">
             <span className="status"><span className="nav-dot" aria-hidden="true" />Booking from January</span>

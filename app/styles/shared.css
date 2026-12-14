@@ -84,7 +84,7 @@ body { overflow-x: hidden; }
 .fl i::after { content: attr(data-c); display: block; color: var(--nav-red); }
 
 /* ------------------------------------------------ brand hex field: honeycomb in a brand-color gradient (HexField) */
-.about > :not(.field):not(.card-in) { position: relative; z-index: 1; }
-.field { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: clamp(560px, 100vh, 980px); overflow: hidden; pointer-events: none; background: #0b0c0e; }
-.field--foot { top: auto; bottom: 0; height: clamp(440px, 70vh, 760px); }
-.field canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.about > :not(.hexfield):not(.card-in) { position: relative; z-index: 1; }
+.hexfield { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: clamp(560px, 100vh, 980px); overflow: hidden; pointer-events: none; background: #0b0c0e; }
+.hexfield--foot { top: auto; bottom: 0; height: clamp(440px, 70vh, 760px); }
+.hexfield canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

@@ -99,5 +99,5 @@ export default function HexField({ className = "", offset = 0, fade = "down" }: 
     return () => { visible = false; cancelAnimationFrame(raf); removeEventListener("resize", onResize); io?.disconnect(); };
   }, [offset, fade]);
 
-  return <div className={`field ${className}`.trim()} ref={wrapRef} aria-hidden="true"><canvas ref={canvasRef} /></div>;
+  return <div className={`hexfield ${className}`.trim()} ref={wrapRef} aria-hidden="true"><canvas ref={canvasRef} /></div>;
 }

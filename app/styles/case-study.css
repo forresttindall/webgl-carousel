@@ -67,7 +67,7 @@
 .cs-quotes figcaption span { display: block; color: var(--nav-ink); }
 
 .cs-end { position: relative; overflow: hidden; margin-top: clamp(96px, 12vw, 180px); background: #0b0c0e; border-top: 1px solid rgba(255,255,255,.18); padding: clamp(120px, 16vw, 240px) var(--pad) 40px; }
-.cs-end > :not(.field):not(.card-in) { position: relative; z-index: 1; }
+.cs-end > :not(.hexfield):not(.card-in) { position: relative; z-index: 1; }
 /* comes in like the About card: smaller and tilted, straightening into place (--k from CardIn) */
 .cs-end { transform-origin: 50% 0; transform: scale(calc(.88 + .12 * var(--k, 1))) rotate(calc((1 - var(--k, 1)) * -3deg));
           border-radius: calc((1 - var(--k, 1)) * 24px); }

@@ -196,7 +196,7 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
           </span>
         </Link>
       </div>
-      <HexField className="field--foot" offset={1} fade="up" />
+      <HexField className="hexfield--foot" offset={1} fade="up" />
       <nav className="foot-nav" aria-label="Footer">
         <div className="foot-col">
           <span className="foot-k">Index</span>
