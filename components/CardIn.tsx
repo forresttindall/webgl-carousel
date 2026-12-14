@@ -9,13 +9,14 @@ import { useEffect, useRef } from "react";
 export default function CardIn() {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const sec = ref.current!.parentElement!;
+    // keep our own handle: React clears ref.current before this effect is cleaned up on navigation
+    const el = ref.current!, sec = el.parentElement!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     const update = () => {
       raf = 0;
       // the marker sits on the transform origin (top centre), so tilting and scaling never move it
-      const top = ref.current!.getBoundingClientRect().top;
+      const top = el.getBoundingClientRect().top;
       const k = Math.min(1, Math.max(0, 1 - (top - innerHeight * 0.12) / (innerHeight * 0.85)));
       sec.style.setProperty("--k", k.toFixed(4));
     };
