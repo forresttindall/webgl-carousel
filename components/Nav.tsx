@@ -16,7 +16,8 @@ const LINKS = [
 
 /** Floating pill nav: gliding highlight, scroll spy and hide-on-scroll on the home page. */
 export default function Nav() {
-  const isHome = LANDINGS.includes(usePathname());
+  const pathname = usePathname();
+  const isHome = LANDINGS.includes(pathname);
   const [active, setActive] = useState(isHome ? 0 : -1);
   const [hidden, setHidden] = useState(false);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -70,13 +71,14 @@ export default function Nav() {
     if (!t) return;
     e.preventDefault();
     scrollTo({ top: t.offsetTop, behavior: "smooth" });
-    history.replaceState(null, "", id === "top" ? "/" : `#${id}`);
+    history.replaceState(null, "", id === "top" ? pathname : `#${id}`);
   };
 
   return (
     <nav className={`nav${hidden ? " is-hidden" : ""}`} aria-label="Primary">
       <div className="nav-pill">
-        {isHome ? (
+        {/* the logo always means the home page; only there does it just scroll back to the top */}
+        {pathname === "/" ? (
           <a className="nav-mark" href="#top" onClick={scrollToId("top")} aria-label="Zax Labs — home"><Logo /></a>
         ) : (
           <Link className="nav-mark" href="/" aria-label="Zax Labs — home"><Logo /></Link>
