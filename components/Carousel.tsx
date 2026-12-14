@@ -1,35 +1,80 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PROJECTS } from "@/lib/projects";
+import type { WorkItem } from "@/lib/content";
+import { CARD_ASPECT, CARD_CORNER, cardFrame } from "@/lib/card-frame";
 import { CARD_FS, CARD_VS, POST_FS, POST_VS } from "@/lib/carousel-shaders";
+import { REEL_SOUND_EVENT } from "@/components/ReelButton";
 
-const MIN_SLOTS = 8;              // repeat the set so the arc stays full
-const CARD_W = 1.9, CARD_H = 1.0; // card size in world units (~1.9:1, suits the wide project banners)
-const RADIUS = 4.4;               // radius of the arc the cards sit on
-const ARCH = 0.9;                 // how far side cards drop (vertical arch)
-const ROTATE_MS = 1400;           // carousel rotation duration
-const MAX_BLUR_PX = 22;           // blur radius at the far edges (CSS px)
-const SEG = 48;                   // horizontal segments per card (for curvature)
+const MIN_SLOTS = 8;              // repeat the set so the stack stays full
+const CARD_W = CARD_ASPECT, CARD_H = 1.0; // card size in world units
+const CORNER = CARD_CORNER;       // corner radius (world units)
+const ROTATE_MS = 1300;           // time to index to the next card
+const MAX_BLUR_PX = 16;           // blur over the stacked queue (CSS px)
+const FLOOR_BLUR_PX = 7;          // blur over the reflection sliver (CSS px)
+const SLIVER = 0.08;              // reflection length, as a share of the card height
+// the queue: upcoming cards wait below and behind the playing card, and rise into place, like an index
+const PEEK1 = 0.26, PEEKQ = 0.14; // how far the next card / each later card sits below
+const DEPTH1 = 0.38, DEPTHQ = 0.3; // how far they sit back
+const TILT1 = 0.1;                // the next card leans back slightly
+const VIMEO = "https://player.vimeo.com";
+// the reel's scroll path, as shares of its pinned scroll: grows to full screen, holds, shrinks into the index
+// after landing, the index stays pinned for the rest of the scroll, so the work can't be skipped past in one flick
+const GROW_END = 0.2, FULL_AT = 0.3, SHRINK_START = 0.42, LAND_AT = 0.62;
+const HANDOFF_MS = 700;           // pause on the landed reel before the index moves on
 
-type Caption = { n: string; k: string; c: string; p: string; out: boolean };
+/** The reel opens the index: it plays full screen, shrinks into the front card, and hands over to the work when it ends. */
+export type ReelSlot = { vimeo: string; poster: string; aspect: number; title: string; note: string };
+
+type Caption = { n: string; k: string; c: string; p: string; r: string; reel: boolean; out: boolean };
 const pad = (n: number) => String(n).padStart(2, "0");
-const captionFor = (vi: number, out = false): Caption => {
-  const v = PROJECTS[vi];
-  return { n: `${pad(vi + 1)}/${pad(PROJECTS.length)}`, k: v.type, c: v.client, p: v.project, out };
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const captionFor = (work: WorkItem[], reel: ReelSlot, vi: number, out = false): Caption => {
+  if (vi < 0) return { n: "Reel", k: reel.note, c: reel.title, p: "", r: "", reel: true, out };
+  const v = work[vi];
+  return { n: `${pad(vi + 1)}/${pad(work.length)}`, k: v.type, c: v.client, p: v.title, r: v.roles.join(" · "), reel: false, out };
 };
 
 type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 
-/** WebGL2 arched carousel: videos on bent cards with reflections and an edge blur. Click or ←/→ to rotate. */
-export default function Carousel() {
+/** Sound toggle for the reel: the nav's Contact pill, with a speaker that fills in when the sound is on. */
+function SoundButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className="reel-btn sound-btn" aria-pressed={on} onClick={onToggle}>
+      {on ? "Sound off" : "Sound on"}
+      <b aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="15" height="15"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" />
+          {on ? <path d="M11 5.5c1.2 1.4 1.2 3.6 0 5M12.8 3.8c2.1 2.4 2.1 6 0 8.4" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+              : <path d="M11 6l4 4M15 6l-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />}
+        </svg>
+      </b>
+    </button>
+  );
+}
+
+/**
+ * WebGL2 index of the work, opened by the reel. The reel (a Vimeo player in the page) starts full screen and shrinks
+ * onto the front card as you scroll; when it ends the index moves on to the work. Click the stack or use ←/→ to browse.
+ */
+export default function Carousel({ work, reel }: { work: WorkItem[]; reel: ReelSlot }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const capRef = useRef<HTMLParagraphElement>(null);
-  const [cap, setCap] = useState<Caption>(() => captionFor(0));
+  const capRef = useRef<HTMLDivElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const soundRef = useRef<(on: boolean) => void>(() => {});
+  const [cap, setCap] = useState<Caption>(() => captionFor(work, reel, -1));
+  const [sound, setSound] = useState(true);
   const [noGL, setNoGL] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current!, capEl = capRef.current!;
+    const pin = pinRef.current!, sticky = stickyRef.current!, frameEl = frameRef.current!, titleEl = titleRef.current!;
+    const iframe = iframeRef.current!;
+    const capFor = (vi: number) => captionFor(work, reel, vi);
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false });
     if (!gl) { setNoGL(true); return; }
 
@@ -75,7 +120,7 @@ export default function Carousel() {
       gl.bindVertexArray(null);
       return { vao, count: idx.length };
     };
-    const card = gridMesh(SEG, 1);
+    const card = gridMesh(1, 1);
     const quadVao = gl.createVertexArray()!; gl.bindVertexArray(quadVao); vaos.push(quadVao);
     const qb = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, qb); buffers.push(qb);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -102,21 +147,36 @@ export default function Carousel() {
     };
     addEventListener("resize", resize); resize();
 
-    // ------------------------------------------------------------ videos
-    const slots: { src: string; vi: number }[] = [];
-    while (slots.length < MIN_SLOTS) PROJECTS.forEach((v, vi) => slots.push({ src: v.src, vi }));
+    // ------------------------------------------------------------ cards
+    // slot 0 is the reel (vi -1): the Vimeo player on the page plays it, the card shows its poster while it's in the stack.
+    // The work follows, repeated so the stack stays full.
+    const slots: { src: string; vi: number }[] = [{ src: reel.poster, vi: -1 }];
+    while (slots.length < MIN_SLOTS) work.forEach((v, vi) => slots.push({ src: v.video, vi }));
     const timers = new Set<number>();
-    const items = slots.map((v, i) => {
-      const el = document.createElement("video");
-      el.src = v.src; el.muted = true; el.playsInline = true; el.preload = "auto";
-      el.crossOrigin = "anonymous"; el.setAttribute("muted", ""); el.setAttribute("playsinline", "");
+    const newTex = () => {
       const tex = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([10, 10, 10, 255]));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      const it = { ...v, i, el, tex, ready: 0, dirty: false, aspect: 1920 / 823 };
+      return tex;
+    };
+    type Item = { src: string; vi: number; i: number; el: HTMLVideoElement | null; img: HTMLImageElement | null;
+                  tex: WebGLTexture; ready: number; dirty: boolean; aspect: number };
+    const items: Item[] = slots.map((v, i) => {
+      const it: Item = { ...v, i, el: null, img: null, tex: newTex(), ready: 0, dirty: false, aspect: 1920 / 823 };
+      if (v.vi < 0) {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => { it.aspect = img.naturalWidth / img.naturalHeight; it.dirty = true; };
+        img.src = v.src;
+        it.img = img; it.aspect = reel.aspect;
+        return it;
+      }
+      const el = document.createElement("video");
+      el.src = v.src; el.muted = true; el.playsInline = true; el.preload = "auto";
+      el.crossOrigin = "anonymous"; el.setAttribute("muted", ""); el.setAttribute("playsinline", "");
       // Non-active cards show a still frame: seek a little in and upload once.
       el.addEventListener("loadeddata", () => {
         it.aspect = el.videoWidth / el.videoHeight;
@@ -124,65 +184,195 @@ export default function Carousel() {
         it.dirty = true;
       });
       el.addEventListener("seeked", () => { it.dirty = true; });
+      it.el = el;
       return it;
     });
     const N = items.length;
 
-    const upload = (it: (typeof items)[number]) => {
-      if (it.el.readyState < 2) return;
+    const upload = (it: Item) => {
+      const src = it.el ?? it.img;
+      if (!src || (it.el && it.el.readyState < 2) || (it.img && !it.img.complete)) return;
       gl.bindTexture(gl.TEXTURE_2D, it.tex);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, it.el);
-      it.ready = 1; it.dirty = false;
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); it.ready = 1; } catch { /* still loading */ }
+      it.dirty = false;
+    };
+
+    // ------------------------------------------------------------ the reel player (Vimeo, driven over postMessage)
+    let muted = false;          // the reel plays with sound unless the browser refuses
+    let reelT = 0, reelDur = 0; // playhead and length, from the player's timeupdate events
+    let lastTick = 0;           // when the playhead last moved
+    let wantPlay = false;
+    let soundCheck = 0;
+    const vcall = (method: string, value?: unknown) =>
+      iframe.contentWindow?.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), VIMEO);
+    const subscribe = () => { for (const ev of ["ready", "timeupdate", "playProgress", "play", "pause", "ended", "finish"]) vcall("addEventListener", ev); };
+    const applySound = () => { vcall("setMuted", muted); vcall("setVolume", muted ? 0 : 1); };
+    const reel0 = {
+      play: (fromStart = false) => {
+        wantPlay = true;
+        applySound();
+        if (fromStart) { vcall("setCurrentTime", 0); reelT = 0; }
+        vcall("play");
+        // browsers refuse sound without a click first: if the playhead doesn't move, play muted and offer "Sound on"
+        clearTimeout(soundCheck);
+        if (!muted) soundCheck = window.setTimeout(() => {
+          if (wantPlay && performance.now() - lastTick > 900) { muted = true; setSound(false); applySound(); vcall("play"); }
+        }, 1200);
+      },
+      pause: () => { wantPlay = false; clearTimeout(soundCheck); vcall("pause"); },
     };
 
     // ------------------------------------------------------------ carousel state
-    let current = 0;   // index of the video in the center
+    let current = 0;   // index of the card in front
     let pos = 0;       // continuous carousel position (animates)
     let anim: { from: number; to: number; t0: number } | null = null;
     let glVisible = true;
     let capY = -1;
+    let landed = false;   // the reel has shrunk back into the index
+    let handedOff = false; // the index has moved on from the reel since it landed
 
     const playCurrent = () => {
       if (!glVisible) return;
       const it = items[current];
+      if (!it.el) { reel0.play(true); return; }
       it.el.currentTime = 0;
       it.el.play().catch(() => {});
     };
+    const pauseItem = (it: Item) => { if (it.el) it.el.pause(); else reel0.pause(); };
+    const park = (it: Item) => { if (it.el && items.indexOf(it) !== current) it.el.currentTime = Math.min(0.6, it.el.duration * 0.2 || 0); };
     const goTo = (next: number) => {
       setCap((c) => ({ ...c, out: true }));
       const prev = items[current];
-      prev.el.pause();
+      pauseItem(prev);
       const d = (((next - current) % N) + N) % N; // always rotate the short way
       const delta = d > N / 2 ? d - N : d;
       anim = { from: pos, to: pos + delta, t0: performance.now() };
       current = ((next % N) + N) % N;
+      layoutReel();
       // park the previous one back on its still frame once it's off-center
-      const t = window.setTimeout(() => {
-        timers.delete(t);
-        if (items.indexOf(prev) !== current) prev.el.currentTime = Math.min(0.6, prev.el.duration * 0.2 || 0);
-      }, ROTATE_MS);
+      const t = window.setTimeout(() => { timers.delete(t); park(prev); }, ROTATE_MS);
       timers.add(t);
     };
-    items.forEach((it) => it.el.addEventListener("ended", () => {
+    // jump straight back to the reel (no indexing) when scrolling back up into it, or from "Watch the reel"
+    const toReel = (fromStart: boolean) => {
+      if (current !== 0 || anim) {
+        const prev = items[current];
+        pauseItem(prev); anim = null; current = 0; pos = 0; park(prev);
+        setCap(capFor(-1));
+      }
+      layoutReel();
+      reel0.play(fromStart);
+    };
+    const onEnded = (it: Item) => {
       if (it.i !== current || anim) return;
+      // the reel loops while it's the feature; once it's in the index, the index moves on
+      if (!it.el && !landed) { reel0.play(true); return; }
       goTo(current + 1);
-    }));
+    };
+    items.forEach((it) => it.el?.addEventListener("ended", () => onEnded(it)));
+
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== VIMEO || e.source !== iframe.contentWindow) return;
+      let d: { event?: string; data?: { seconds?: number; duration?: number } };
+      try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return; }
+      if (d.event === "ready") { subscribe(); applySound(); if (wantPlay) vcall("play"); }
+      else if ((d.event === "timeupdate" || d.event === "playProgress") && d.data) {
+        const t = d.data.seconds ?? 0;
+        if (t !== reelT) lastTick = performance.now();
+        reelT = t; reelDur = d.data.duration ?? reelDur;
+        frameEl.classList.toggle("playing", t > 0.05);
+        // leave just before the end, so Vimeo's end screen never shows
+        if (reelDur && t > reelDur - 0.35) { frameEl.classList.remove("playing"); onEnded(items[0]); }
+      } else if (d.event === "ended" || d.event === "finish") onEnded(items[0]);
+    };
+    addEventListener("message", onMessage);
+    iframe.addEventListener("load", subscribe);
+    subscribe();
+
+    soundRef.current = (on: boolean) => {
+      muted = !on; setSound(on);
+      applySound();
+      if (current === 0 && !anim) reel0.play();
+    };
+    // "Watch the reel": a click, so sound is allowed. Scroll to where the reel is full screen and play it from the top.
+    const onReelSound = () => {
+      muted = false; setSound(true);
+      const r = pin.getBoundingClientRect(), vh = sticky.clientHeight;
+      scrollTo({ top: r.top + scrollY + FULL_AT * (pin.offsetHeight - vh), behavior: "smooth" });
+      toReel(true);
+    };
+    addEventListener(REEL_SOUND_EVENT, onReelSound);
+
+    // ------------------------------------------------------------ the reel's scroll path:
+    // card (under the hero) → full screen, playing with sound → back down to a card in the index → the index moves on
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let size = 0, stack = 0; // size: 0 card .. 1 full screen; stack: how far the index has appeared around the reel
+    const layoutReel = () => {
+      const vw = sticky.clientWidth, vh = sticky.clientHeight, a = size;
+      const { w: cw, h: ch, cy } = cardFrame(vw, vh);
+      // full screen on wide screens; on tall ones, full width so nothing of the reel is cropped
+      const fw = vw, fh = vw < vh ? Math.min(vh, vw / reel.aspect) : vh;
+      const w = lerp(cw, fw, a), h = lerp(ch, fh, a);
+      const show = current === 0 && !anim;
+      frameEl.style.cssText =
+        `visibility:${show ? "visible" : "hidden"};width:${w}px;height:${h}px;top:${lerp(cy - ch / 2, (vh - fh) / 2, a)}px;` +
+        `left:${(vw - w) / 2}px;border-radius:${lerp(ch * CARD_CORNER, 0, a)}px;`;
+      // cover-fit the 16:9 player into the frame
+      const iw = Math.max(w, h * reel.aspect), ih = iw / reel.aspect;
+      iframe.style.cssText = `width:${iw}px;height:${ih}px;left:${(w - iw) / 2}px;top:${(h - ih) / 2}px;`;
+      const t = show ? clamp01((a - 0.6) / 0.4) : 0;
+      titleEl.style.opacity = String(t);
+      titleEl.style.visibility = t > 0 ? "visible" : "hidden";
+      canvas.style.opacity = String(stack);
+    };
+    let introRaf = 0;
+    const updateIntro = () => {
+      introRaf = 0;
+      const vh = sticky.clientHeight;
+      const r = pin.getBoundingClientRect();
+      // p runs 0..1 while the reel is pinned; before that (r.top > 0) the card is still rising into view
+      const p = clamp01(-r.top / Math.max(1, r.height - vh));
+      const grow = ease(clamp01(p / GROW_END)), shrink = ease(clamp01((p - SHRINK_START) / (LAND_AT - SHRINK_START)));
+      size = reduce ? 0 : grow * (1 - shrink);
+      stack = reduce ? 1 : shrink;
+      const wasLanded = landed;
+      landed = reduce || p >= LAND_AT;
+      // the caption labels the reel while it is a card (before it grows, and once it lands); hidden while it fills the screen
+      sticky.classList.toggle("intro", !landed && size > 0.12);
+
+      const inView = r.top < vh && r.bottom > 0;
+      if (!landed) {
+        // back up in the reel: bring it back to the front and keep it playing
+        if (current !== 0 || anim) { if (stack < 0.5) toReel(false); }
+        else if (inView && !wantPlay) reel0.play();
+        if (p < SHRINK_START) handedOff = false;
+      } else if (!wasLanded && !handedOff && current === 0) {
+        // landed in the index: move on to the first piece of work
+        handedOff = true;
+        const t = window.setTimeout(() => { timers.delete(t); if (landed && current === 0 && !anim) goTo(1); }, HANDOFF_MS);
+        timers.add(t);
+      }
+      if (!inView && wantPlay && current === 0) reel0.pause();
+      layoutReel();
+    };
+    const onScroll = () => { if (!introRaf) introRaf = requestAnimationFrame(updateIntro); };
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
 
     const onKey = (e: KeyboardEvent) => {
-      if (anim) return;
+      if (anim || !glVisible || !landed) return;
       if (e.key === "ArrowRight") goTo(current + 1);
       if (e.key === "ArrowLeft") goTo(current - 1);
     };
+    // click the queue (lower half) for the next card, the upper half to go back
     const onClick = (e: MouseEvent) => {
-      if (anim) return;
-      goTo(current + (e.clientX > innerWidth / 2 ? 1 : -1));
+      if (anim || !landed) return;
+      const r = canvas.getBoundingClientRect();
+      goTo(current + (e.clientY - r.top > r.height * 0.5 ? 1 : -1));
     };
     addEventListener("keydown", onKey);
     canvas.addEventListener("click", onClick);
-
-    // start once the first clip can play
-    items[0].el.addEventListener("canplay", playCurrent, { once: true });
 
     // ------------------------------------------------------------ math
     const perspective = (fovy: number, aspect: number, near: number, far: number) => {
@@ -193,6 +383,19 @@ export default function Carousel() {
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+    // where a card sits for a signed slot offset: 0 plays, >0 waits in the stack, <0 has just played
+    const layout = (off: number) => {
+      if (off >= 0) {
+        const n = Math.min(off, 1), q = Math.max(off - 1, 0);
+        return {
+          y: -(n * PEEK1 + q * PEEKQ), z: -(n * DEPTH1 + q * DEPTHQ), tilt: -n * TILT1,
+          scale: 1 - n * 0.04 - q * 0.02, dim: 1 - n * 0.5 - q * 0.08, alpha: 1 - smooth(3.4, 4.4, off),
+        };
+      }
+      const b = -off; // the played card lifts up and forward, out of the way
+      return { y: b * CARD_H * 1.05, z: b * 0.3, tilt: b * 0.35, scale: 1, dim: 1 - b * 0.4, alpha: 1 - smooth(0.1, 0.8, b) };
+    };
+
     // ------------------------------------------------------------ render
     let raf = 0;
     const frame = (now: number) => {
@@ -202,27 +405,31 @@ export default function Carousel() {
       if (anim) {
         const t = Math.min(1, (now - anim.t0) / ROTATE_MS);
         pos = anim.from + (anim.to - anim.from) * ease(t);
-        if (t >= 1) { pos = anim.to; anim = null; playCurrent(); setCap(captionFor(items[current].vi)); }
+        if (t >= 1) { pos = anim.to; anim = null; playCurrent(); setCap(capFor(items[current].vi)); layoutReel(); }
       }
 
       // textures: the active video streams every frame, others only when a new still is ready
-      for (const it of items) if ((it.i === current && !it.el.paused) || it.dirty) upload(it);
+      for (const it of items) if ((it.i === current && it.el && !it.el.paused) || it.dirty) upload(it);
 
-      // camera framing: the playing card (scaled 1.1x) fills a share of the viewport on any aspect ratio
+      // camera framing: the playing card fills a share of the viewport, sitting a little low so the stack shows above
       const aspect = W / H;
       const fov = (32 * Math.PI) / 180;
-      const visH = 2 * Math.tan(fov / 2);
-      const fillW = aspect < 1 ? 0.92 : aspect < 1.4 ? 0.88 : 0.84;
-      const fillH = aspect < 1 ? 0.78 : 0.82;
-      const cw = CARD_W * 1.1, ch = CARD_H * 1.1;
-      const dist = Math.max(ch / (visH * fillH), cw / (visH * aspect * fillW));
-      const cardFrac = cw / (dist * visH * aspect); // card width as a share of the screen
+      const tanH = Math.tan(fov / 2), visH = 2 * tanH;
+      // size and place the card from the shared frame (lib/card-frame.ts), which the reel section also uses
+      const f = cardFrame(W, H);
+      const dist = CARD_H / (visH * (f.h / H));
+      const ty = (0.5 - f.cy / H) * 2 * dist * tanH;
       const proj = perspective(fov, aspect, 0.1, 50);
-      const view = translate(0, 0.02, -dist);
-      // pin the caption just under the centre card
-      const ndcY = (-ch / 2 + 0.02) / (dist * Math.tan(fov / 2));
-      const y = Math.round(((1 - ndcY) / 2) * canvas.clientHeight + 18);
-      if (y !== capY) { capY = y; capEl.style.top = y + "px"; }
+      const view = translate(0, ty, -dist);
+      const ndc = (y: number) => (y + ty) / (dist * tanH);
+      const topUv = ndc(CARD_H / 2) * 0.5 + 0.5, botUv = ndc(-CARD_H / 2) * 0.5 + 0.5;
+      // pin the caption under the reflection, as wide as the card
+      const cssH = canvas.clientHeight, cssW = canvas.clientWidth;
+      // the caption sits just above the card; the queue rises from below it
+      const capTop = Math.round((1 - topUv) * cssH - 12);
+      const capW = Math.round((CARD_W / (dist * visH * aspect)) * cssW);
+      const capKey = capTop * 10000 + capW;
+      if (capKey !== capY) { capY = capKey; capEl.style.top = capTop + "px"; capEl.style.width = capW + "px"; }
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
       gl.viewport(0, 0, W, H);
@@ -232,35 +439,31 @@ export default function Carousel() {
       const u = cardProg.u;
       gl.uniformMatrix4fv(u.uProj, false, proj);
       gl.uniformMatrix4fv(u.uView, false, view);
-      gl.uniform1f(u.uRadius, RADIUS);
-      gl.uniform1f(u.uStep, (CARD_W * 0.78) / RADIUS);
-      gl.uniform1f(u.uStepQ, (CARD_W * 0.24) / RADIUS);
-      gl.uniform1f(u.uDepth, 0.35);
-      gl.uniform1f(u.uArch, ARCH);
       gl.uniform2f(u.uSize, CARD_W, CARD_H);
+      gl.uniform1f(u.uRadius, CORNER);
+      gl.uniform1f(u.uSliver, SLIVER);
       gl.uniform1i(u.uTex, 0);
       gl.bindVertexArray(card.vao);
 
-      // slot offset of each card relative to the center, wrapped to [-N/2, N/2), drawn back to front
+      // slot offset of each card relative to the playing one, wrapped to [-N/2, N/2); drawn back to front
       const draws = items
-        .map((it) => { let off = (((it.i - pos) % N) + N) % N; if (off >= N / 2) off -= N; return { it, off }; })
-        .sort((a, b) => Math.abs(b.off) - Math.abs(a.off));
+        .map((it) => { let off = (((it.i - pos) % N) + N) % N; if (off >= N / 2) off -= N; return { it, off, l: layout(off) }; })
+        .filter((d) => d.l.alpha > 0.001)
+        .sort((a, b) => a.l.z - b.l.z);
 
-      for (const mirror of [1, 0]) {
-        for (const { it, off } of draws) {
-          const ao = Math.abs(off);
-          const alpha = 1 - smooth(2.9, 3.8, ao);
-          if (alpha <= 0.001) continue;
-          const focus = 1 - smooth(0, 1, ao);
-          // cover-fit the video into the card
-          const ca = CARD_W / CARD_H, va = it.aspect;
+      for (const mirror of [0]) {           // no reflection: the queue occupies the space below
+        for (const { it, off, l } of draws) {
+          const focus = 1 - smooth(0, 1, Math.abs(off));
+          if (mirror && focus < 0.01) continue;           // only the playing card reflects
+          const ca = CARD_W / CARD_H, va = it.aspect;     // cover-fit the video into the card
           let sx = 1, sy = 1; if (va > ca) sx = ca / va; else sy = va / ca;
           gl.uniform2f(u.uUvScale, sx, sy);
           gl.uniform2f(u.uUvOffset, (1 - sx) / 2, (1 - sy) / 2);
-          gl.uniform1f(u.uOffset, off);
-          gl.uniform1f(u.uScale, 1 + 0.1 * focus);
-          gl.uniform1f(u.uAlpha, alpha);
-          gl.uniform1f(u.uDim, 0.55 + 0.45 * focus);
+          gl.uniform3f(u.uPos, 0, l.y, l.z);
+          gl.uniform1f(u.uTilt, l.tilt);
+          gl.uniform1f(u.uScale, l.scale);
+          gl.uniform1f(u.uAlpha, l.alpha * (mirror ? focus : 1));
+          gl.uniform1f(u.uDim, Math.max(0.2, l.dim));
           gl.uniform1f(u.uMirror, mirror);
           gl.uniform1f(u.uReady, it.ready);
           gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, it.tex);
@@ -275,32 +478,40 @@ export default function Carousel() {
       gl.useProgram(postProg.p);
       gl.uniform2f(postProg.u.uRes, W, H);
       gl.uniform1f(postProg.u.uMaxBlur, MAX_BLUR_PX * dpr);
-      gl.uniform1f(postProg.u.uBlurStart, Math.min(cardFrac + 0.04, 0.97));
+      gl.uniform1f(postProg.u.uFloorBlur, FLOOR_BLUR_PX * dpr);
+      gl.uniform1f(postProg.u.uCardTop, topUv);
+      gl.uniform1f(postProg.u.uCardBot, botUv);
       gl.uniform1i(postProg.u.uScene, 0);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboTex);
       gl.bindVertexArray(quadVao);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
     raf = requestAnimationFrame(frame);
+    updateIntro();
 
-    // pause the carousel while it's scrolled out of view
+    // pause while the index is scrolled out of view
     const io = new IntersectionObserver(([e]) => {
       glVisible = e.isIntersecting;
       const it = items[current];
-      if (!glVisible) it.el.pause();
-      else if (it.el.paused && !anim) it.el.play().catch(() => {});
+      if (!glVisible) pauseItem(it);
+      else if (!anim && it.el && it.el.paused) it.el.play().catch(() => {});
     });
     io.observe(canvas);
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(introRaf);
       io.disconnect();
       timers.forEach(clearTimeout);
       removeEventListener("resize", resize);
+      removeEventListener("resize", onScroll);
+      removeEventListener("scroll", onScroll);
       removeEventListener("keydown", onKey);
+      removeEventListener("message", onMessage);
+      removeEventListener(REEL_SOUND_EVENT, onReelSound);
       canvas.removeEventListener("click", onClick);
       for (const it of items) {
-        it.el.pause(); it.el.removeAttribute("src"); it.el.load();
+        if (it.el) { it.el.pause(); it.el.removeAttribute("src"); it.el.load(); }
         gl.deleteTexture(it.tex);
       }
       if (fboTex) gl.deleteTexture(fboTex);
@@ -310,18 +521,37 @@ export default function Carousel() {
       shaders.forEach((s) => gl.deleteShader(s));
       gl.deleteProgram(cardProg.p); gl.deleteProgram(postProg.p);
     };
+    // the work list and reel come from the server and never change while the page is open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const toggleSound = () => soundRef.current(!sound);
+  const src = `${VIMEO}/video/${reel.vimeo}?api=1&player_id=reel&muted=0&autoplay=0&loop=0&controls=0&title=0&byline=0&portrait=0&dnt=1&autopause=0&playsinline=1`;
+
   return (
-    <>
-      <canvas className="gl" ref={canvasRef} aria-label="Project reel: click or use the arrow keys to browse" />
-      {noGL && <p className="car-cap" style={{ top: "50%" }}>WebGL2 isn&rsquo;t available in this browser.</p>}
-      <p ref={capRef} className={`car-cap${cap.out ? " out" : ""}`} aria-live="polite" hidden={noGL}>
-        <span className="car-cap-n">{cap.n}</span>
-        <span className="car-cap-k">{cap.k}</span>
-        <b className="car-cap-c">{cap.c}</b>
-        <span className="car-cap-p">{cap.p}</span>
-      </p>
-    </>
+    <div className="work-pin" ref={pinRef}>
+      <div className="work-sticky intro" ref={stickyRef}>
+        <canvas className="gl" ref={canvasRef} aria-label="Work index: click the stack or use the arrow keys to browse" />
+        {/* the reel: full screen at first, then laid exactly over the front card */}
+        <div className="reel-frame" ref={frameRef}>
+          <iframe ref={iframeRef} src={src} title={reel.title} allow="autoplay; fullscreen; picture-in-picture" tabIndex={-1} />
+          {/* covers Vimeo's own UI before it plays and at the end, so the reel reads as one seamless video */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="reel-poster" src={reel.poster} alt="" />
+        </div>
+        {/* full screen the reel speaks for itself: just the sound control */}
+        <div className="reel-title" ref={titleRef}>
+          <SoundButton on={sound} onToggle={toggleSound} />
+        </div>
+        {noGL && <p className="car-cap" style={{ top: "50%" }}>WebGL2 isn&rsquo;t available in this browser.</p>}
+        <div ref={capRef} className={`car-cap${cap.reel ? " car-cap--reel" : ""}${cap.out ? " out" : ""}`} aria-live="polite" hidden={noGL}>
+          <span className="car-cap-meta"><span className="car-cap-n">{cap.n}</span><span className="car-cap-k">{cap.k}</span>{cap.r && <span className="car-cap-r">{cap.r}</span>}</span>
+          <span className="car-cap-name">
+            <b className="car-cap-c">{cap.c}</b>
+            {cap.reel ? <SoundButton on={sound} onToggle={toggleSound} /> : <span className="car-cap-p">{cap.p}</span>}
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }

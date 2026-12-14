@@ -1,0 +1,15 @@
+{
+  "title": "Video Datasheet",
+  "client": "PerceptView",
+  "type": "Client",
+  "roles": [
+    "Direction",
+    "Design",
+    "2D",
+    "3D",
+    "Renders",
+    "Edit"
+  ],
+  "video": "/videos/zax/video-datasheet.mp4",
+  "date": "2025-10-01"
+}

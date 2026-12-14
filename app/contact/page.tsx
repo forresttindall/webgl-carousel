@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
-import CrtField from "@/components/CrtField";
+import HexField from "@/components/HexField";
 import DecodeTitle from "@/components/DecodeTitle";
 import EnterOnLoad from "@/components/EnterOnLoad";
 import "../styles/contact.css";
@@ -21,7 +21,7 @@ const INFO = [
 export default function ContactPage() {
   return (
     <EnterOnLoad className="contact-page">
-      <CrtField className="ct-crt" />
+      <HexField className="ct-crt" />
       <main className="ct">
         <div className="ct-meta" data-in="" style={{ "--d": 0 } as React.CSSProperties}>
           <span><b>(04)</b> Contact</span>

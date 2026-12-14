@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import Logo from "./Logo";
 
+/** Landing pages: same sections, so in-page links and scroll spy work on each. */
+const LANDINGS = ["/", "/business", "/freelance"];
+
 const LINKS = [
   { id: "work", n: "01", label: "Work" },
   { id: "lab", n: "02", label: "Lab" },
@@ -13,7 +16,7 @@ const LINKS = [
 
 /** Floating pill nav: gliding highlight, scroll spy and hide-on-scroll on the home page. */
 export default function Nav() {
-  const isHome = usePathname() === "/";
+  const isHome = LANDINGS.includes(usePathname());
   const [active, setActive] = useState(isHome ? 0 : -1);
   const [hidden, setHidden] = useState(false);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);

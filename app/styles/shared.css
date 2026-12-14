@@ -1,4 +1,4 @@
-/* Shared: tokens, fonts, nav, CRT field, small motion helpers.
+/* Shared: tokens, fonts, nav, brand hex field, small motion helpers.
    PP Neue Machina (Inktrap) and SF Mono come from the fonts installed on the visitor's machine, never from
    the server: their licenses don't cover hosting them as web fonts. Machines without them get the bundled
    open-licensed fallbacks (Inter Tight, JetBrains Mono), loaded through next/font in app/layout.tsx. */
@@ -6,7 +6,7 @@
 @font-face { font-family: "Machina"; src: local("PPNeueMachina-InktrapRegular"), local("PP Neue Machina Inktrap Regular"); font-weight: 350 599; }
 @font-face { font-family: "Machina"; src: local("PPNeueMachina-InktrapUltrabold"), local("PP Neue Machina Inktrap Ultrabold"); font-weight: 600 900; }
 
-:root { --nav-ink: #f3f1ec; --nav-mute: rgba(243,241,236,.46); --nav-red: #ff3b2f;
+:root { --nav-ink: #f3f1ec; --nav-mute: rgba(243,241,236,.46); --nav-red: #ff073a;
         --mono: "SF Mono", ui-monospace, var(--font-jetbrains-mono), Menlo, monospace;
         --sans: "Machina", var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
         --pad: clamp(20px, 5vw, 72px); --line: rgba(255,255,255,.22); }
@@ -83,22 +83,8 @@ body { overflow-x: hidden; }
 .fl i { display: block; font-style: normal; }
 .fl i::after { content: attr(data-c); display: block; color: var(--nav-red); }
 
-/* ------------------------------------------------ CRT dot-matrix field */
-.about > :not(.crt) { position: relative; z-index: 1; }
-.crt { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: clamp(560px, 100vh, 980px); overflow: hidden; pointer-events: none;
-       background: radial-gradient(120% 90% at 50% 40%, #1a0c0b 0%, #0b0b0c 70%);
-       -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
-.crt--foot { top: auto; bottom: 0; height: clamp(440px, 70vh, 760px);
-             background: radial-gradient(120% 90% at 50% 70%, #1a0c0b 0%, #0b0b0c 70%);
-             -webkit-mask: linear-gradient(transparent, #000 40%); mask: linear-gradient(transparent, #000 40%); }
-.crt canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
-.crt-scan { position: absolute; inset: 0;
-            background:
-              radial-gradient(130% 110% at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%),
-              repeating-linear-gradient(rgba(0,0,0,.38) 0 1px, transparent 1px 3px),
-              repeating-linear-gradient(90deg, rgba(255,40,40,.05) 0 1px, rgba(40,255,40,.02) 1px 2px, rgba(40,40,255,.03) 2px 3px); }
-.crt-roll { position: absolute; left: 0; right: 0; height: 30%; top: 0;
-            background: linear-gradient(transparent, rgba(255,90,70,.05) 50%, transparent);
-            animation: crtRoll 7s linear infinite; }
-@keyframes crtRoll { from { transform: translateY(-100%); } to { transform: translateY(440%); } }
-@media (prefers-reduced-motion: reduce) { .crt-roll { animation: none; display: none; } }
+/* ------------------------------------------------ brand hex field: honeycomb in a brand-color gradient (HexField) */
+.about > :not(.field):not(.card-in) { position: relative; z-index: 1; }
+.field { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: clamp(560px, 100vh, 980px); overflow: hidden; pointer-events: none; background: #0b0c0e; }
+.field--foot { top: auto; bottom: 0; height: clamp(440px, 70vh, 760px); }
+.field canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

@@ -1,7 +1,9 @@
 import Link from "next/link";
-import CrtField from "./CrtField";
+import CardIn from "./CardIn";
+import HexField from "./HexField";
 import DecodeTitle from "./DecodeTitle";
 import { SplitFlap } from "./text";
+import { DELIVERABLES } from "@/lib/projects";
 
 const STATS = [
   { n: "15+", label: ["Years making video", "& motion graphics"] },
@@ -9,7 +11,7 @@ const STATS = [
   { n: "06", label: ["Steps, from first call", "to final export"] },
 ];
 
-const SERVICES = ["Product Launches", "Reels", "Titles", "Logo Animation", "Infographics", "Brand Films", "Product Renders"];
+const SERVICES = DELIVERABLES;
 
 const STEPS = [
   { title: "Define", body: "Goals, placements, scope and timeline get agreed before anything is made.", tags: ["Scope", "Timeline", "Goals"] },
@@ -20,12 +22,19 @@ const STEPS = [
   { title: "Deliver", body: "Final exports in every format you need, labeled and ready to ship.", tags: ["All formats", "Labeled", "Ready"] },
 ];
 
-export default function About() {
+export default function About({ n = 3, cases = false, lab = true }: { n?: number; cases?: boolean; lab?: boolean }) {
+  const index = [
+    { href: "#work", label: "Work" },
+    ...(cases ? [{ href: "#case-study", label: "Case study" }] : []),
+    ...(lab ? [{ href: "#lab", label: "Experiments" }] : []),
+    { href: "#about", label: "About" },
+  ];
   return (
     <section className="about" id="about">
-      <CrtField />
+      <CardIn />
+      <HexField />
       <div className="about-meta" data-reveal="">
-        <span><b>(03)</b> About the Lab</span>
+        <span><b>({String(n).padStart(2, "0")})</b> About</span>
         <span>Boise, Idaho — 43.6°N 116.2°W</span>
       </div>
 
@@ -35,23 +44,27 @@ export default function About() {
         lines={[
           { segs: ["Motion, design"] },
           { segs: ["& ", { em: "story" }, ","], indent: true },
-          { segs: ["made in a ", { em: "lab" }, "."] },
+          { segs: ["made to ", { em: "explain" }, "."] },
         ]}
       />
 
       <div className="about-grid">
-        <div className="about-stats" data-reveal="">
-          {STATS.map((s) => (
-            <div className="stat" key={s.n}>
-              <strong>{s.n}</strong>
-              <span>{s.label[0]}<br />{s.label[1]}</span>
-            </div>
-          ))}
-        </div>
+        <figure className="about-photo" data-reveal="">
+          <img src="/about/zach.png" width={750} height={1015} alt="Portrait of Zach Hawkins" loading="lazy" />
+          <figcaption><span>Zach Hawkins</span><span>Founder · Motion designer</span></figcaption>
+        </figure>
         <div className="about-bio" data-reveal="">
           <p>Zax Labs is the studio of Zach Hawkins: motion designer, animator and editor, based in Boise and working with teams anywhere.</p>
           <p>For over fifteen years he has turned products and ideas into film, mixing storytelling, design, animation and a fair amount of technology to make complicated things feel clear.</p>
           <p>The work spans launch films and product renders for clients, and an ongoing run of experiments: procedural animation, programmatic type, and tools that may become the next technique.</p>
+          <div className="about-stats">
+            {STATS.map((s) => (
+              <div className="stat" key={s.n}>
+                <strong>{s.n}</strong>
+                <span>{s.label[0]}<br />{s.label[1]}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -96,7 +109,22 @@ export default function About() {
           </span>
         </Link>
       </div>
-      <CrtField className="crt--foot" offset={1} />
+      <HexField className="field--foot" offset={1} fade="up" />
+      <nav className="foot-nav" aria-label="Footer">
+        <div className="foot-col">
+          <span className="foot-k">Index</span>
+          <ul>{index.map((l) => <li key={l.href}><a href={l.href}>{l.label}</a></li>)}</ul>
+        </div>
+        <div className="foot-col">
+          <span className="foot-k">Contact</span>
+          <ul>
+            <li><Link href="/contact">Start a project</Link></li>
+          </ul>
+        </div>
+        <div className="foot-col foot-col--end">
+          <a className="foot-top" href="#top">Back to top ↑</a>
+        </div>
+      </nav>
       <div className="about-foot">
         <span>© 2026 Zax Labs LLC</span>
         <span>Boise, Idaho · Working remotely</span>

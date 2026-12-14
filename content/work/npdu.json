@@ -1,0 +1,14 @@
+{
+  "title": "NPDU Launch",
+  "client": "PerceptView",
+  "type": "Client",
+  "roles": [
+    "Direction",
+    "2D",
+    "3D",
+    "Renders",
+    "Edit"
+  ],
+  "video": "/videos/zax/npdu.mp4",
+  "date": "2025-12-01"
+}

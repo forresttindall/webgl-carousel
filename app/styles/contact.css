@@ -1,8 +1,7 @@
 /* Contact page */
 .contact-page { position: relative; min-height: 100vh; background: #0b0b0c; }
-/* page CRT: sits behind the meta row and title only, then fades out before the form */
-.ct-crt { position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: clamp(520px, 82vh, 860px);
-          -webkit-mask: linear-gradient(#000 50%, transparent); mask: linear-gradient(#000 50%, transparent); }
+/* brand field: sits behind the meta row and title only; its shapes thin out before the form */
+.ct-crt { position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: clamp(520px, 82vh, 860px); background: #0b0b0c; }
 
 /* ------------------------------------------------ contact page */
 .ct { position: relative; z-index: 1; min-height: 100vh; box-sizing: border-box; color: var(--nav-ink);

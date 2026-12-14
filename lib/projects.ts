@@ -1,18 +1,14 @@
-/** Work shown in the carousel, in play order. */
-export type Project = { src: string; type: "Client" | "Concept"; client: string; project: string };
+/** Fixed site copy shared by several components. Projects, experiments and case studies live in /content. */
 
-export const PROJECTS: Project[] = [
-  { src: "/videos/zax/npdu.mp4",            type: "Client",  client: "PerceptView",          project: "NPDU Launch" },
-  { src: "/videos/zax/quantix.mp4",         type: "Concept", client: "Quantix Microsystems", project: "Brand film" },
-  { src: "/videos/zax/video-datasheet.mp4", type: "Client",  client: "PerceptView",          project: "Video Datasheet" },
-  { src: "/videos/zax/tater-squares.mp4",   type: "Client",  client: "Simplot",              project: "Tater Squares" },
-  { src: "/videos/zax/expedition-100.mp4",  type: "Concept", client: "NASA TV",              project: "Expedition 100: Mission to Mars" },
-  { src: "/videos/zax/everlearn.mp4",       type: "Concept", client: "Everlearn.IO",         project: "Launch film" },
-];
+/** What the studio makes: the hero rotator and the About marquee. */
+export const DELIVERABLES = ["Product Launches", "Reels", "Titles", "Logo Animation", "Infographics", "Brand Films", "Product Renders"];
 
-/** Full-bleed cards that stack over the carousel. */
-export const CARDS = [
-  { id: "lab", src: "/videos/zax/kinetic-typography.mp4" },
-  { id: undefined, src: "/videos/zax/internal-concept.mp4" },
-  { id: undefined, src: "/videos/zax/procedural-animation.mp4" },
-];
+/** The demo reel (on Vimeo): opens the work index, full screen first, then as the front card. */
+export const REEL = {
+  vimeo: "966176989",
+  // a still for the card while it sits in the stack (Vimeo's thumbnail, served with CORS so WebGL can use it)
+  poster: "https://i.vimeocdn.com/video/1887987072-99048b5de9b42d3884b99c7caa8ded3437636d790918a81e300e5faf988600d4-d_1280?region=us",
+  aspect: 16 / 9,
+  title: "Demo Reel",
+  note: "2025 Selected Work",
+};
