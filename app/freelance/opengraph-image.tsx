@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return renderOg({ kicker: "Freelance", title: "Zach Hawkins, motion designer", sub: "2D, 3D and edit for studios and agencies." });
+  return renderOg({ kicker: "Motion designer · 2D, 3D & editing", lines: ["Zach", "Hawkins"], sub: "For studios, agencies & creative directors", image: "freelance" });
 }

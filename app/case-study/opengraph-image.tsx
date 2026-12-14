@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return renderOg({ kicker: "Case study · PerceptView", title: "Eyes on the skies", sub: "Video datasheets, 3D renders and animation for a counter-drone company. 2× revenue." });
+  return renderOg({ kicker: "Case study · PerceptView", lines: ["Eyes on", "the skies."], sub: "2× revenue · Video datasheets · 3D renders · Animation", image: "case-study", focus: 0.5, light: true });
 }

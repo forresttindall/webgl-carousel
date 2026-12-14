@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return renderOg({ kicker: "Motion design studio", title: "Ideas in motion", sub: "Launch films, product renders, video datasheets and animation." });
+  return renderOg({ kicker: "A video design studio", lines: ["See it like", "you mean it"], sub: "Product launches · Reels · Titles · Logo animation · Brand films", image: "home", focus: 0.44 });
 }

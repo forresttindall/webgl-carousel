@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return renderOg({ kicker: "For business", title: "For brands worth seeing", sub: "Launch films, product renders and brand films that make products clear." });
+  return renderOg({ kicker: "For business", lines: ["For brands", "worth seeing"], sub: "Launch films · Product renders · Explainers · Brand films", image: "business", focus: 0.52 });
 }
