@@ -76,7 +76,7 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
     ...(lab ? [{ href: "#lab", label: "Experiments" }] : []),
     { href: "#about", label: "About" },
   ];
-  // the pitch comes before the bio: Why + How it works (home, business) or How I fit in + Offers (freelance)
+  // the pitch comes before the bio: How it works (home), Why + How it works (business), How I fit in + Offers (freelance)
   const why = (
       <div className="why">
         <div className="process-head" data-reveal="">
@@ -143,9 +143,9 @@ export default function About({ n = 3, cases = false, lab = true, variant = "stu
   );
   return (
     <>
-      <section className="about about--lead" aria-label={free ? "How I fit in and offers" : "Why Zax Labs and how it works"}>
+      <section className="about about--lead" aria-label={free ? "How I fit in and offers" : variant === "business" ? "Why Zax Labs and how it works" : "How it works"}>
         <CardIn />
-        {free ? <>{process}{offers}</> : <>{why}{process}</>}
+        {free ? <>{process}{offers}</> : variant === "business" ? <>{why}{process}</> : process}
       </section>
     <section className="about" id="about">
       <CardIn />
