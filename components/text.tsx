@@ -5,7 +5,8 @@ export type Seg = string | { em: string };
 export type Line = { segs: Seg[]; indent?: boolean; right?: boolean };
 
 /**
- * Split text into one element per character. Spaces stay plain text so lines can still wrap.
+ * Split text into one element per character. Spaces stay plain text so lines can still wrap, and each word's
+ * letters sit in one unbreakable span, so a long title wraps between words, never inside one.
  * `counter` carries the running character index across calls, so a whole title shares one sequence.
  */
 export function splitChars(
@@ -13,7 +14,9 @@ export function splitChars(
   counter: { i: number },
   make: (c: string, i: number) => ReactNode,
 ): ReactNode[] {
-  return Array.from(text).map((c) => (c === " " || c === "\n" ? c : make(c, counter.i++)));
+  return text.split(/([ \n]+)/).map((w, wi) =>
+    !w || /^[ \n]+$/.test(w) ? w : <span className="w" key={`w${wi}`}>{Array.from(w).map((c) => make(c, counter.i++))}</span>,
+  );
 }
 
 /** Render title lines, splitting every character with `make` and wrapping `{ em }` runs in <em>. */

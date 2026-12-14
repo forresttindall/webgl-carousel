@@ -75,6 +75,7 @@ body { overflow-x: hidden; }
 .decode .ch.scr { color: var(--nav-red); }
 @media (prefers-reduced-motion: reduce) { .decode .ch.wait { opacity: 1; } }
 /* split-flap letters: a red copy sits under each glyph and rolls up on hover */
+.w { white-space: nowrap; }
 .fl { display: inline-block; overflow: hidden; height: 1em; line-height: 1; vertical-align: bottom; }
 .fl i { display: block; font-style: normal; }
 .fl i::after { content: attr(data-c); display: block; color: var(--nav-red); }

@@ -63,11 +63,18 @@ export default function DecodeTitle({
       chars.forEach((s, k) => { s.style.width = slots[k] + "px"; });
       buildPools();
     };
-    const onResize = () => { chars.forEach((s) => (s.style.width = "")); requestAnimationFrame(lock); };
-    document.fonts.ready.then(() => alive && lock());
+    let started = false, finished = false;
+    // widths are only held while the glyphs scramble; once settled the title lays out on its own again
+    const onResize = () => { if (finished) return; chars.forEach((s) => (s.style.width = "")); requestAnimationFrame(() => alive && !finished && lock()); };
+    // fonts.ready can resolve before the title's web font has even been requested, which would lock every slot to the
+    // fallback font's widths (and pile the letters up when the real font swaps in), so ask for the title's own font
+    const cs = getComputedStyle(h);
+    const fontReady = Promise.all([document.fonts.load(`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`), document.fonts.ready]).catch(() => {});
+    fontReady.then(() => alive && !finished && lock());
     addEventListener("resize", onResize);
+    // a font that still lands mid-animation changes every width: measure again
+    document.fonts.addEventListener("loadingdone", onResize);
 
-    let started = false;
     const start = () => {
       if (started || !alive) return;
       started = true;
@@ -88,17 +95,18 @@ export default function DecodeTitle({
             }
           } else if (s.classList.contains("scr") || s.classList.contains("wait")) {
             s.classList.remove("scr", "wait"); s.textContent = s.dataset.c!; s.style.transform = "";
-            const em = s.closest("em"); if (em && em.lastElementChild === s) em.classList.add("lit");
+            const em = s.closest("em"); if (em && Array.from(em.querySelectorAll(".ch")).pop() === s) em.classList.add("lit"); // letters sit in word spans
           }
         });
         if (!done && alive) raf = requestAnimationFrame(tick);
+        else if (done) { finished = true; chars.forEach((s) => { s.style.width = ""; }); }
       };
       raf = requestAnimationFrame(tick);
     };
 
     let io: IntersectionObserver | null = null;
     if (trigger === "load") {
-      document.fonts.ready.then(() => { if (alive) timer = window.setTimeout(start, 200); });
+      fontReady.then(() => { if (alive) timer = window.setTimeout(start, 200); });
     } else {
       io = new IntersectionObserver((es) => es.forEach((e) => {
         if (e.isIntersecting) { h.classList.add("in"); io!.disconnect(); start(); }
@@ -110,9 +118,10 @@ export default function DecodeTitle({
       alive = false;
       cancelAnimationFrame(raf); clearTimeout(timer);
       removeEventListener("resize", onResize);
+      document.fonts.removeEventListener("loadingdone", onResize);
       io?.disconnect();
       // put the title back in its waiting state so a remount can play it again
-      chars.forEach((s) => { s.textContent = s.dataset.c!; s.style.transform = ""; s.classList.remove("scr"); s.classList.add("wait"); });
+      chars.forEach((s) => { s.textContent = s.dataset.c!; s.style.transform = ""; s.style.width = ""; s.classList.remove("scr"); s.classList.add("wait"); });
       ems.forEach((e) => e.classList.remove("lit"));
     };
   }, [trigger]);
